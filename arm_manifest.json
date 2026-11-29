@@ -73,24 +73,6 @@
         "format": "other"
       },
       {
-        "id": "tracemonkey-parse",
-        "path": "results/parsed/tracemonkey.json",
-        "type": "data",
-        "format": "json"
-      },
-      {
-        "id": "attention-parse",
-        "path": "results/parsed/1706.03762.json",
-        "type": "data",
-        "format": "json"
-      },
-      {
-        "id": "ddpm-parse",
-        "path": "results/parsed/2105.05233.json",
-        "type": "data",
-        "format": "json"
-      },
-      {
         "id": "characterization",
         "path": "characterization.json",
         "type": "data",

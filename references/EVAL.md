@@ -29,13 +29,14 @@ Everything below comes from `results/run.log` and `results/summary.json`.
 
 | Fixture | Parser | stream + spaces | stream raw | char-level | Table cells | Heading F1 |
 |---|---|---|---|---|---|---|
-| two-column | **0.987** | 0.790 | 0.790 | 0.978 | — | 1.000 |
-| three-column | **1.000** | 0.673 | 0.660 | 1.000 | — | 1.000 |
-| merged-table | **1.000** | 0.783 | 0.500 | 1.000 | 1.000 | — |
-| paged-table | **0.829** | 0.721 | 0.415 | 0.781 | 1.000 | — |
-| equations | **0.855** | 0.884 | 0.841 | 0.955 | — | 1.000 |
+| two-column | **0.987** | 0.825 | 0.790 | 0.978 | — | 1.000 |
+| three-column | **1.000** | 0.726 | 0.660 | 1.000 | — | 1.000 |
+| merged-table | **1.000** | 0.826 | 0.500 | 1.000 | 1.000 | — |
+| paged-table | **1.000** | 0.884 | 0.415 | 1.000 | 1.000 | — |
+| equations | **0.942** | 1.000 | 0.841 | 0.955 | — | 1.000 |
+| Chinese two-column | **0.984** | 0.984 | 0.984 | 0.984 | — | 1.000 |
 | scanned (OCR) | **0.930** | 0.000 | 0.000 | 0.883 | — | — |
-| **mean** | **0.933** | 0.642 | 0.534 | — | **1.000** | — |
+| **mean** | **0.978** | 0.749 | 0.599 | — | **1.000** | — |
 
 Reading the table:
 
@@ -55,21 +56,21 @@ Reading the table:
 
 ## Real papers
 
-Character recall is the parser's own audit: emitted non-space characters vs the
-non-space glyph characters present in the PDF.
+Measured by `src/reproduce.py`, written to `results/summary.json` and mirrored in
+the README table by `scripts/sync_docs.py`. Three complete files:
 
-Real-paper measurements (pages, wall time, character recall, tables,
-headings) are printed by `src/reproduce.py` into `results/summary.json`
-and mirrored in the README table, which `scripts/sync_docs.py`
-regenerates. They are deliberately not duplicated here: the copy that
-used to live at this spot drifted from the measurements.
+| PDF | Pages | Time | Char recall | Tables | Headings |
+|---|---|---|---|---|---|
+| tracemonkey (PLDI'09) | 14 | 1.21 s | 0.9949 | 1 | 26 |
+| 1706.03762 (Attention) | 15 | 0.81 s | 0.9997 | 4 | 30 |
+| 2105.05233 (DDPM, 44 pp) | 44 | 2.93 s | 0.9921 | 11 | 32 |
+
+Character recall audits emitted characters against the glyphs actually present.
+The earlier `2105.05233.pdf` was a truncated 1.7 MB download; `export.arxiv.org`
+served the complete 39.8 MB file. Truncated inputs are detected
+(`diagnostics: truncated_file`) rather than silently parsed as if complete.
 
 ## Heading detection on real papers
-
-Ground truth is the section numbering printed in each paper (a fact about
-the document, not a parser output). Reproduce with
-`python3 tests/real_eval.py --pdfs <dir>`; the PDFs themselves are not
-redistributed here.
 
 | Paper | Sections expected | Detected | Precision | Recall | Note |
 |---|---|---|---|---|---|
@@ -77,10 +78,38 @@ redistributed here.
 | tracemonkey.pdf | 23 | 23 | 1.000 | 1.000 | exact |
 | **mean** | | | **1.000** | **1.000** | |
 
-Precision became measurable only after the audit: the first run reported a
-body sentence as a heading on TraceMonkey (`35 cycles. Native traces take
-about 9 cycles`) and four more on the Attention paper, all of which are now
-rejected by the one-line / no-sentence-break / numbering-monotonicity rules.
-The remaining recall gap is `3.2.2` in the Attention paper, whose number is
-drawn as a separate run that the extractor does not reattach; that is listed
-as an open item rather than papered over.
+The audit that produced this found five false positives (body sentences starting
+with a numeral) and one merged reference-list paragraph reported as a heading. The
+rules that now reject them: a numbered heading is one line tall, carries no
+sentence break, is not a caption, and its number must follow monotonically.
+
+## Page reading order on a real page
+
+One page of TraceMonkey was annotated by reading it - fourteen paragraph openings,
+each boundary checked to continue the sentence before it
+(`tests/real_ground_truth/page_order.json`). The produced order scores **14/14
+found, 0 inversions out of 91 pairs**. That is one page of one paper: evidence that
+the order is right there, not a general claim.
+
+## What is *not* measured
+
+* **Order on real papers beyond that page.** No ground truth exists for the rest;
+  a mechanical proxy was tried and discarded because it scored the parser and the
+  naive baseline the same.
+* **Chinese on a real paper.** No Chinese PDF could be fetched from this machine
+  (`jos.org.cn` serves an abstract page with no direct PDF link, `joca.cn` returns
+  403). The Chinese evidence is the `chinese_two_column` fixture we wrote
+  ourselves: token LCS 0.984, heading F1 1.000, abstract and references asserted.
+* **The PyMuPDF backend.** It could not be installed here, so that path is
+  unexecuted and its test skips.
+
+## Cost
+
+| Work | Wall time |
+|---|---|
+| 7 fixtures, build + evaluate | 0.6 s |
+| 3 real papers, full parse | 4.9 s |
+| Single page | 20-40 ms |
+
+There is no model call anywhere in the parse, so cost does not scale with pages the
+way a vision pipeline does.

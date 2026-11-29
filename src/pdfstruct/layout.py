@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 import statistics
 
-_SPACE_RE = re.compile(r"^[\s\u00a0]$")
+_SPACE_RE = re.compile(r"^[\s\u00a0\u3000]$")
 
 
 class Line:
@@ -74,7 +74,11 @@ def join_glyphs(glyphs) -> tuple[str, int]:
             gap = glyph.x0 - previous.x1
             size = max(glyph.size, previous.size) or 1.0
             threshold = 0.16 * size
-            if gap > threshold and not _SPACE_RE.match(previous.text):
+            # A size change means a super/subscript: a different token. Without a
+            # separator "x_t^2" collapses into "xt2" and the structure is lost.
+            script_break = (size > 0 and min(glyph.size, previous.size) > 0
+                            and abs(glyph.size - previous.size) / size > 0.18)
+            if (gap > threshold or script_break) and not _SPACE_RE.match(previous.text):
                 out.append(" ")
                 inserted += 1
         out.append(glyph.text)
@@ -353,6 +357,24 @@ def paragraphize(lines: list[Line]) -> list[dict]:
     return [p for p in paragraphs if p["text"]]
 
 
+CJK_RANGES = (
+    (0x2E80, 0x2FFF), (0x3040, 0x30FF), (0x3400, 0x4DBF), (0x4E00, 0x9FFF),
+    (0xF900, 0xFAFF), (0xFF00, 0xFFEF), (0x20000, 0x2FA1F),
+)
+
+
+def is_cjk(char: str) -> bool:
+    if not char:
+        return False
+    code = ord(char)
+    return any(low <= code <= high for low, high in CJK_RANGES)
+
+
+def _cjk_join(left: str, right: str) -> bool:
+    """True when two text pieces should be joined without a space."""
+    return bool(left) and bool(right) and is_cjk(left[-1]) and is_cjk(right[0])
+
+
 def _make_paragraph(lines: list[Line]) -> dict:
     text_parts: list[str] = []
     dehyphenated = 0
@@ -369,6 +391,10 @@ def _make_paragraph(lines: list[Line]) -> dict:
         if index == 0:
             text = part
         elif text.endswith("-"):
+            text = text + part
+        elif _cjk_join(text, part):
+            # Chinese and Japanese wrap without a space at the boundary; joining
+            # with one corrupts every multi-line CJK paragraph.
             text = text + part
         else:
             text = text + " " + part

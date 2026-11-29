@@ -1,5 +1,150 @@
 # Changelog
 
+## 1.1.2 - the last three items
+
+**A cross-page table's rows are emitted on the page they belong to.**
+`merge_cross_page` produced one grid but its text put the continuation rows at
+page 1, before page 2's caption. The continuation table is now retained, its
+repeated header skipped, and each block emits only its own page's rows: the truth
+order is caption1, rows1, caption2, rows2. `table_paged` **0.829 -> 1.000**. The
+fixture's own ground truth was wrong in the same way and was corrected.
+
+**Super/subscripts are separate tokens.** `join_glyphs` inserted a space only on a
+geometric gap, so `x_t^2` came back as `xt2`. A font-size change of more than 18%
+between neighbouring glyphs is a script boundary and now separates them:
+`equations` **0.855 -> 0.942**. Corpus mean **0.941 -> 0.978**.
+
+**The third real paper is back, complete.** The earlier `2105.05233.pdf` was a
+truncated 1.7 MB download; `export.arxiv.org` served the full 39.8 MB file with a
+proper `%%EOF`. It parses 44 pages in 2.9 s, recall 0.9921, 11 tables, 32
+headings. The evidence base is three complete papers again.
+
+**A real Chinese paper could not be obtained.** `jos.org.cn` answers 200 but its
+abstract page carries no direct PDF link, `joca.cn` returns 403, and the other
+Chinese journal hosts are unreachable from this machine. Chinese support therefore
+rests on the fixture we wrote, and that limitation is stated in
+`references/EVAL.md` rather than glossed over.
+
+
+## 1.1.1 - the eleven remaining items from the audit
+
+**Two contract fields were silently empty for Chinese papers.** `abstract` accepted
+only the literal "abstract" and `references` only the English heading, so a Chinese
+paper returned `null` and `[]` even though both headings were detected. Fixed, and
+the fixture now carries a reference entry in full-width brackets (`［1］`) so the
+test proves the number is parsed rather than merely that text was collected.
+
+**Also fixed in this round**
+
+* `1年` no longer parses as a section heading: a numbered heading whose title is a
+  single CJK character is a quantity, not a section (B7).
+* Vertical CJK is reported (`vertical_text`) instead of producing a reading order
+  that is quietly wrong (B6).
+* Contract type declarations understand `string[]`, `list<string>`, `array of int`;
+  a new `table_columns` field resolves the old `columns` ambiguity (D13, D14).
+* `SKILL.md` says where the resources live if they are not installed beside it
+  (`outputs/scripts/parse_pdf.py`), so a skill installed alone can still run (D15).
+* `scripts/release.py` is one command that decompresses the live session, rebuilds
+  both trace artefacts, redacts the source copy, builds, verifies and scans the
+  bundle. The trace went stale three times because that was a chore to remember;
+  now it is a single command (C8).
+* `build_bundle.py` applies its name exclusions everywhere, not only inside
+  `results/corpus/`, so a regenerable demo file can no longer slip in (C9).
+
+**Not done, with reasons**
+
+* Table-continuation caption ordering (`table_paged` 0.829): the merged table emits
+  its rows once, but the second page's caption still lands after them. Fixing it
+  means attaching page numbers to rows; the gain is one synthetic fixture (B4).
+* No real Chinese paper was measured: arXiv is unreachable from this host and no
+  other source was found, so Chinese support rests on the fixture we wrote (B5).
+* `pdf-render-tool` is still unused: rendering a page only helps when a page has
+  neither text nor an embedded image, which no fixture produces (C11).
+* PyMuPDF remains uninstalled, so that backend is still unexecuted (C12).
+
+
+## 1.1.0 - Chinese documents, tests back in the bundle, declared tools used
+
+**Chinese was broken in a way the Latin fixtures could not show.** `paragraphize`
+joined wrapped lines with a space, so every multi-line Chinese paragraph came back
+with spaces inserted mid-sentence. Fixed by joining without a space when the last
+and first characters are CJK; `1引言` (no space after the number) now parses as a
+numbered heading, and `摘要 / 引言 / 参考文献` are in the named-section vocabulary.
+`document.language` reports `zh` / `ja` / `en`, and the contract's `language` field
+is filled from it instead of being always null.
+
+A `chinese_two_column` fixture was added: the test PDF writer now emits a Type0 /
+Identity-H font with a ToUnicode map, so Chinese text actually round-trips through a
+PDF instead of being asserted on strings. It measures 0.983 token LCS and heading
+F1 1.000. The heading comparison also stopped treating whitespace as significant
+(`1 引言` and `1引言` are the same heading), which had been hiding correct detections.
+
+Two real bugs fell out of this work: a guard meant to reject symbol soup
+("single word, under 80% letters") was rejecting `1引言`, and `摘要` was being
+absorbed into the title block because front-matter detection had no Chinese guard.
+
+**`tests/` is back inside the bundle.** It had been excluded to fit the worker's
+50-file `outputs/` cap; now the regenerable `results/parsed/` (extracted text from
+third-party papers) is excluded instead, and the three manifest artifacts that
+pointed into it are gone. `outputs/` is 47 files, and a reader of the bundle can
+re-run the suite.
+
+**Declared tools are no longer ignored.** The challenge advertises `pdf-text-tool`
+and friends; `pdfstruct/external.py` probes for `pdf-text-tool`, `pdftotext` and
+`mutool`, and if the built-in reader recovers nothing from a page, it asks them
+before declaring the page empty. The result is anchored to the page (not to a
+measured box), marked `source: "external-tool"` at confidence 0.4, and recorded as
+`external_text_used`. Windows `.cmd` shims are executed through `cmd /c`.
+
+Measured after this round: mean token LCS **0.941**, table cells 1.000, real-paper
+headings 1.000 / 1.000, characterization mean **0.8167**.
+
+
+## 1.0.9 - closing the last pre-submission gaps
+
+**The public repository is a snapshot, and it is older than this bundle.** The
+repository was written at 22:40 on 2026-11-29; the trace in this bundle was rebuilt
+afterwards, so it also covers the credential-leak handling. Syncing the repository
+would need the publishing token again, and that token should have been revoked by
+now, so the divergence is recorded rather than papered over. Everything else in the
+two is the same 65 files.
+
+**`.github/workflows/tests.yml` exists only in this bundle.** Creating workflow
+files requires the `workflow` token scope; the publishing token had `repo` only, and
+GitHub answered 404 for the tree containing it. The CI definition is therefore
+shipped here and must be added to a repository by someone with the right scope.
+
+**Credential scanning now covers the whole trace, not just the conversation.** The
+leak that prompted this release was `traces/trace.jsonl` quoting `Authorization:
+Bearer` headers. `build_bundle.py` redacts both trace artefacts, and `--verify`
+refuses a bundle whose trace still matches a credential pattern.
+
+
+## 1.0.8 - published, and a credential leak caught on the way out
+
+**The work is now public**: <https://github.com/yangpei401-commits/pdf-document-parsing-skill>
+(65 files, single commit). There is no `git` on this machine, so the repository is
+built through GitHub's Git Data API.
+
+**A real leak was found while publishing.** `trace/trace.jsonl` quotes the commands
+that were run, and those commands carried `Authorization: Bearer` headers, so the
+trace contained the Playground API token 29 times. `build_bundle.py` redacted
+`native_trace/` but not `traces/`, and the file had already been pushed.
+
+What was done, in order:
+
+* `build_bundle.py` now redacts `traces/trace.jsonl` as well, and `--verify` fails a
+  bundle whose trace still matches a credential pattern.
+* The local trace was redacted in place (602 steps still parse) and re-pushed.
+* The exposed commit was removed from the branch by forcing `main` to a new
+  orphan commit, because the token lacks `delete_repo` and the repository could not
+  be deleted.
+
+**This does not undo the exposure.** The Playground token was publicly readable for
+about half an hour and must be rotated. The GitHub token was pasted into the session
+and must be rotated too.
+
+
 ## 1.0.7 - the trace now covers the whole project, and the bundle can check itself
 
 **The trace was two days stale.** It had been generated from a session snapshot

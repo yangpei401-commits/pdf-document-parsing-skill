@@ -97,14 +97,25 @@ def _to_latex(runs) -> str:
 
 
 def _to_unicode_scripts(runs) -> str:
+    """Linearise a formula, separating script runs from their base.
+
+    "x" with a subscript "t" and a superscript "2" becomes "x t 2" rather than
+    "xt2": the script is a different token, and a reader (or a downstream tool)
+    that sees "xt2" has lost the structure the formula was drawn with.
+    """
     out = []
+    previous_kind = None
     for kind, text in runs:
         if kind == "super":
-            out.append("".join(SUPERSCRIPT.get(ch, ch) for ch in text))
+            chunk = "".join(SUPERSCRIPT.get(ch, ch) for ch in text)
         elif kind == "sub":
-            out.append("".join(SUBSCRIPT.get(ch, ch) for ch in text))
+            chunk = "".join(SUBSCRIPT.get(ch, ch) for ch in text)
         else:
-            out.append(text)
+            chunk = text
+        if previous_kind is not None and kind != previous_kind and out:
+            out.append(" ")
+        out.append(chunk)
+        previous_kind = kind
     return "".join(out)
 
 

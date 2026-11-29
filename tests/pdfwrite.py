@@ -97,6 +97,18 @@ class Page:
         self.width = width
         self.height = height
         self.parts: list[bytes] = []
+        self.cjk_codes: set[int] = set()
+        self.cjk_width: float = 10.0
+
+    def text_cjk(self, x: float, y: float, text: str, size: float = 10) -> None:
+        """Draw CJK text through a Type0 font (Identity-H, 1 em per glyph)."""
+        baseline = self.height - y - size * 0.8
+        codes = "".join(f"{ord(char):04X}" for char in text if char.strip())
+        self.parts.append(
+            (f"BT 0 0 0 rg /F0 {size} Tf 1 0 0 1 {x:.2f} {baseline:.2f} Tm "
+             f"<{codes}> Tj ET").encode("latin-1"))
+        self.cjk_codes.update(ord(char) for char in text if char.strip())
+        self.cjk_width = size
 
     def text(self, x: float, y: float, text: str, size: float = 10,
              font: str = "F1", color: tuple[float, float, float] = (0, 0, 0)) -> None:
@@ -134,6 +146,13 @@ class PdfWriter:
         self.pages: list[Page] = []
         self.images: list[dict] = []
 
+    @property
+    def cjk_codes(self) -> set[int]:
+        codes: set[int] = set()
+        for page in self.pages:
+            codes |= page.cjk_codes
+        return codes
+
     def add_page(self, width: float = 612, height: float = 792) -> Page:
         page = Page(width, height)
         self.pages.append(page)
@@ -162,6 +181,37 @@ class PdfWriter:
                  f"/Encoding /{encoding} /FirstChar 32 /LastChar 255 "
                  f"/Widths [{widths}] >>").encode("latin-1")
             )
+        # A Type0 font for CJK: Identity-H encoding, one em per glyph, and a
+        # ToUnicode map that is the identity - enough for a parser to read the
+        # text without shipping a real font file.
+        cjk_codes = sorted(self.cjk_codes)
+        if cjk_codes:
+            entries = [f"<{code:04X}> <{code:04X}>" for code in cjk_codes]
+            blocks = [entries[i:i + 100] for i in range(0, len(entries), 100)]
+            cmap = ["/CIDInit /ProcSet findresource begin", "12 dict begin", "begincmap",
+                    "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def",
+                    "/CMapName /Adobe-Identity-UCS def", "/CMapType 2 def",
+                    "1 begincodespacerange", "<0000> <FFFF>", "endcodespacerange"]
+            for block in blocks:
+                cmap.append(f"{len(block)} beginbfchar")
+                cmap.extend(block)
+                cmap.append("endbfchar")
+            cmap += ["endcmap", "CMapName currentdict /CMap defineresource pop", "end", "end"]
+            payload = "\n".join(cmap).encode("latin-1")
+            cmap_id = add(
+                (f"<< /Length {len(payload)} >>\nstream\n").encode("latin-1")
+                + payload + b"\nendstream"
+            )
+            cid_id = add(
+                b"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /TestCJK "
+                b"/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> "
+                b"/DW 1000 /W [0 65535 1000] >>"
+            )
+            font_ids["F0"] = add(
+                (f"<< /Type /Font /Subtype /Type0 /BaseFont /TestCJK /Encoding /Identity-H "
+                 f"/DescendantFonts [{cid_id} 0 R] /ToUnicode {cmap_id} 0 R >>").encode("latin-1")
+            )
+
         image_ids = {}
         for image in self.images:
             payload = zlib.compress(image["data"])

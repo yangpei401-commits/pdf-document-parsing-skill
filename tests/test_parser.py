@@ -51,8 +51,8 @@ class CorpusMixin(unittest.TestCase):
         cls.paths = {}
         for builder in (make_corpus.two_column, make_corpus.three_column,
                         make_corpus.table_merged, make_corpus.table_paged,
-                        make_corpus.equations, make_corpus.scanned,
-                        make_corpus.truncated):
+                        make_corpus.equations, make_corpus.chinese_two_column,
+                        make_corpus.scanned, make_corpus.truncated):
             path = os.path.join(cls.tmp, f"{builder.__name__}.pdf")
             truth = builder(path)
             if truth.get("pdf"):
@@ -129,6 +129,50 @@ class LayoutTest(CorpusMixin):
         text, inserted = join_glyphs(glyphs)
         self.assertEqual(text, "a b")
         self.assertEqual(inserted, 1)
+
+
+class CjkTest(CorpusMixin):
+    def test_chinese_document_reports_its_language(self):
+        parsed = self.parse("chinese_two_column")
+        self.assertEqual(parsed["document"]["language"], "zh")
+
+    def test_chinese_lines_join_without_a_space(self):
+        """CJK wraps mid-sentence; joining with a space corrupts the text."""
+        lines = [
+            _line("中文段落没有词间空格", 54, 210, 200, size=10),
+            _line("换行时也不应插入空格", 54, 226, 200, size=10),
+        ]
+        paragraphs = paragraphize(lines)
+        self.assertEqual(len(paragraphs), 1)
+        self.assertIn("中文段落没有词间空格换行时也不应插入空格", paragraphs[0]["text"])
+        self.assertNotIn("空格 换行", paragraphs[0]["text"])
+
+    def test_latin_lines_still_join_with_a_space(self):
+        lines = [
+            _line("the paragraph continues on", 54, 210, 200, size=10),
+            _line("the following line as usual", 54, 226, 200, size=10),
+        ]
+        paragraphs = paragraphize(lines)
+        self.assertIn("on the following", paragraphs[0]["text"])
+
+    def test_chinese_abstract_is_collected(self):
+        parsed = self.parse("chinese_two_column")
+        self.assertIsNotNone(parsed["abstract"])
+        self.assertIn("结构化解析方法", parsed["abstract"]["text"])
+
+    def test_chinese_references_are_collected(self):
+        parsed = self.parse("chinese_two_column")
+        self.assertGreaterEqual(len(parsed["references"]), 1)
+        self.assertIn("文献解析方法", parsed["references"][0]["text"])
+        self.assertEqual(parsed["references"][0]["label"], "1")
+
+    def test_chinese_numbered_headings_are_recognised(self):
+        parsed = self.parse("chinese_two_column")
+        titles = [heading["title"] for heading in parsed["outline"]]
+        self.assertIn("摘要", titles)
+        self.assertIn("参考文献", titles)
+        numbered = [heading["number"] for heading in parsed["outline"] if heading["number"]]
+        self.assertEqual(numbered, ["1", "2"])
 
 
 class TableTest(CorpusMixin):
@@ -229,6 +273,47 @@ class ContractTest(CorpusMixin):
             x0, y0, x1, y1 = block["bbox"]
             self.assertLessEqual(x0, x1)
             self.assertLessEqual(y0, y1)
+
+
+class ExternalToolTest(CorpusMixin):
+    """The declared `pdf-text-tool` / `pdftotext` fallback, with a fake binary."""
+
+    def _install_fake(self, tmpdir, name, body):
+        directory = os.path.join(tmpdir, "fakebin")
+        os.makedirs(directory, exist_ok=True)
+        if os.name == "nt":
+            path = os.path.join(directory, name + ".cmd")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("@echo off\n" + body + "\n")
+        else:
+            path = os.path.join(directory, name)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("#!/bin/sh\n" + body + "\n")
+            os.chmod(path, 0o755)
+        return directory
+
+    def test_no_tool_returns_nothing(self):
+        from pdfstruct import external
+        saved = os.environ.get("PATH", "")
+        os.environ["PATH"] = self.tmp
+        try:
+            texts, engine = external.page_texts(self.paths["two_column"], [1])
+        finally:
+            os.environ["PATH"] = saved
+        self.assertEqual(texts, {})
+        self.assertIsNone(engine)
+
+    def test_fake_text_tool_supplies_a_page(self):
+        from pdfstruct import external
+        directory = self._install_fake(self.tmp, "pdftotext", "echo recovered text")
+        saved = os.environ.get("PATH", "")
+        os.environ["PATH"] = directory + os.pathsep + saved
+        try:
+            texts, engine = external.page_texts(self.paths["two_column"], [1])
+        finally:
+            os.environ["PATH"] = saved
+        self.assertEqual(engine, "pdftotext")
+        self.assertIn("recovered text", texts.get(1, ""))
 
 
 class RobustnessTest(CorpusMixin):

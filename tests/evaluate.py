@@ -34,7 +34,7 @@ from pdfstruct.engine import open_pdf          # noqa: E402
 from pdfstruct.layout import join_glyphs       # noqa: E402
 from pdfstruct.pipeline import parse_document   # noqa: E402
 
-TOKEN = re.compile(r"[a-z0-9]+(?:[.,][0-9]+)?")
+TOKEN = re.compile(r"[a-z0-9]+(?:[.,][0-9]+)?|[\u3400-\u9fff]")
 
 
 def tokens(text: str) -> list[str]:
@@ -109,9 +109,11 @@ def bbox_iou(a, b) -> float:
 
 
 def heading_scores(truth_headings, predicted_outline) -> dict:
-    truth = [re.sub(r"\s+", " ", item).strip().lower() for item in truth_headings]
-    predicted = [re.sub(r"\s+", " ", item["title"]).strip().lower()
-                 for item in predicted_outline]
+    # Whitespace is a typesetting detail: "1 引言" and "1引言" are the same heading,
+    # and Chinese text often has no space after the number at all.
+    normalise = lambda value: re.sub(r"\s+", "", str(value)).lower()  # noqa: E731
+    truth = [normalise(item) for item in truth_headings]
+    predicted = [normalise(item["title"]) for item in predicted_outline]
     if not truth:
         return {"precision": None, "recall": None, "f1": None, "predicted": len(predicted)}
     matched = 0

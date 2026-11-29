@@ -514,6 +514,13 @@ def merge_cross_page(tables: list[dict]) -> list[dict]:
                     continue
                 break
             table["merged_into"] = previous["page"]
+            previous.setdefault("continuation_tables", []).append(table)
+            captions = previous.setdefault("captions_by_page", {})
+            captions.setdefault(previous["page"], previous.get("caption"))
+            if table.get("caption"):
+                captions[table["page"]] = table["caption"]
+            pages = previous.setdefault("row_pages", [previous["page"]] * len(previous["rows"]))
+            pages.extend([table["page"]] * len(table["rows"][skip:]))
             previous["rows"].extend(table["rows"][skip:])
             previous["n_rows"] = len(previous["rows"])
             previous["continued_pages"] = previous.get("continued_pages", []) + [table["page"]]

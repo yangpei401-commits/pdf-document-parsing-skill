@@ -21,7 +21,9 @@ from .tables import detect_tables, merge_cross_page
 FIGURE_CAPTION = re.compile(
     r"^\s*(?:Figure|FIGURE|Fig\.)\s*([0-9]+[A-Za-z]?|[IVX]+)\s*[.:|\u2014\u2013-]?\s*(.*)$"
 )
-REFERENCE_ENTRY = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})[.)])\s+")
+# "[1]", "1.", and the full-width forms Chinese typesetting uses: "［1］", "１．".
+REFERENCE_ENTRY = re.compile(
+    r"^\s*(?:[\[［](\d{1,3})[\]］]|(\d{1,3})\s*[.)．、]|[（(](\d{1,3})[)）])\s*")
 FOOTNOTE_MARK = re.compile(r"^\s*(?:[\u2020\u2021*]|\d{1,2})\s+")
 
 
@@ -45,6 +47,8 @@ class _Page:
 def parse_document(doc, include_text: bool = True, max_pages: int | None = None) -> dict:
     pages_data = doc.pages if max_pages is None else doc.pages[:max_pages]
     pages = [_Page(data) for data in pages_data]
+    for page in pages:
+        page.source_path = doc.path
     for page in pages:
         page.lines = build_lines(data_glyphs(page), page.index + 1)
 
@@ -91,6 +95,7 @@ def parse_document(doc, include_text: bool = True, max_pages: int | None = None)
         }
         for page in pages for line in page.footnotes
     ]
+    language = _detect_language(pages)
     title = next((p["text"] for p in paragraphs if p.get("role") == "title"), None)
     authors = next((p["text"] for p in paragraphs if p.get("role") == "authors"), None)
 
@@ -101,6 +106,7 @@ def parse_document(doc, include_text: bool = True, max_pages: int | None = None)
         "metadata": doc.meta,
         "title": title,
         "authors": authors,
+        "language": language,
         "body_font_size_pt": round(body_size, 2),
         "warnings": list(doc.warnings),
     }
@@ -184,6 +190,34 @@ def _attach_equation_tags(lines):
     return [line for index, line in enumerate(result) if index not in consumed]
 
 
+def _detect_language(pages) -> str | None:
+    """Coarse script detection: zh, ja, en, or None when there is no text.
+
+    It drives two decisions downstream: whether to join lines without a space,
+    and what to report for a contract that asks for ``language``.
+    """
+    from .layout import is_cjk
+    cjk = kana = latin = 0
+    for page in pages:
+        for glyph in page.data.glyphs:
+            text = glyph.text
+            if not text:
+                continue
+            code = ord(text[0])
+            if 0x3040 <= code <= 0x30FF:      # hiragana / katakana
+                kana += 1
+            elif is_cjk(text[0]):
+                cjk += 1
+            elif text[0].isalpha():
+                latin += 1
+    total = cjk + kana + latin
+    if total == 0:
+        return None
+    if (cjk + kana) / total < 0.05:
+        return "en"
+    return "ja" if kana > 0.02 * total else "zh"
+
+
 def _body_size(pages, headers, footers) -> float:
     weights: Counter = Counter()
     for page in pages:
@@ -211,6 +245,15 @@ def _analyse_page(page: _Page, body_lines, body_size, diagnostics) -> None:
     tables = detect_tables(page.data)
     page.tables = tables
     body_lines = _attach_equation_tags(body_lines)
+    rotated_cjk = sum(1 for glyph in page.data.glyphs
+                      if glyph.rotated and _is_cjk_char(glyph.text))
+    if rotated_cjk >= 20 and page.data.char_count:
+        diagnostics.append({
+            "page": page.index + 1,
+            "code": "vertical_text",
+            "message": (f"{rotated_cjk} rotated CJK glyphs: vertical writing is not "
+                        "re-ordered, so reading order on this page is unreliable"),
+        })
     if getattr(page.data, "skewed", False):
         diagnostics.append({
             "page": page.index + 1,
@@ -259,12 +302,38 @@ def _analyse_page(page: _Page, body_lines, body_size, diagnostics) -> None:
         _apply_ocr(page, body_size, diagnostics)
 
     if page.data.char_count == 0 and not page.data.images:
-        diagnostics.append({
-            "page": page.index + 1,
-            "code": "empty_page",
-            "message": ("no glyphs and no images were found on this page: its content "
-                        "stream or resources could not be recovered"),
-        })
+        # The built-in reader found nothing. Before reporting the page as empty,
+        # ask any text tool the environment provides.
+        from . import external
+        recovered, engine = external.page_texts(page.source_path, [page.index + 1])
+        text = (recovered or {}).get(page.index + 1, "").strip()
+        if text:
+            page.blocks.append({
+                "id": f"p{page.index + 1}ext1",
+                "type": "paragraph",
+                "page": page.index + 1,
+                "bbox": [0.0, 0.0, round(page.width, 1), round(page.height, 1)],
+                "text": re.sub(r"\s+", " ", text)[:4000],
+                "font_size": round(body_size, 2),
+                "bold": False, "italic": False, "column": 0, "line_count": 1,
+                "indent_pt": 0.0, "dehyphenated": 0, "lines": [],
+                "confidence": 0.4, "encoding_suspect": False,
+                "source": "external-tool", "bbox_source": "page",
+                "external_tool": engine, "_spaces_inserted": 0,
+            })
+            diagnostics.append({
+                "page": page.index + 1,
+                "code": "external_text_used",
+                "message": f"the built-in reader found no text; {engine} supplied it "
+                           f"(the anchor is the page, not a measured box)",
+            })
+        else:
+            diagnostics.append({
+                "page": page.index + 1,
+                "code": "empty_page",
+                "message": ("no glyphs and no images were found on this page, and no "
+                            "external text tool could read it either"),
+            })
 
     _collect_page_formulas(page, text_lines, body_size, diagnostics)
 
@@ -340,6 +409,11 @@ def _apply_ocr(page: _Page, body_size: float, diagnostics: list) -> None:
                     f"{result.engine} at mean confidence "
                     f"{result.mean_confidence:.2f}"),
     })
+
+
+def _is_cjk_char(text: str) -> bool:
+    from .layout import is_cjk
+    return bool(text) and is_cjk(text[0])
 
 
 def _inside_any(line, boxes) -> bool:
@@ -553,6 +627,8 @@ def _collect_page_formulas(page: _Page, text_lines, body_size, diagnostics) -> N
             for formula in formulas:
                 if _overlaps(block["bbox"], formula["bbox"]):
                     block["type"] = "formula"
+                    if formula.get("text"):
+                        block["text"] = formula["text"]
                     block["formula_number"] = formula["number"]
                     block["formula_latex_guess"] = formula["latex_guess"]
                     break
@@ -566,6 +642,8 @@ def _reattach_tables(pages, tables) -> None:
     by_page: dict[int, list] = {}
     for table in tables:
         by_page.setdefault(table["page"], []).append(table)
+        for continuation in table.get("continuation_tables") or []:
+            by_page.setdefault(continuation["page"], []).append(continuation)
     for page in pages:
         page.tables = by_page.get(page.index + 1, [])
         for block in page.blocks:
@@ -666,6 +744,8 @@ def _mark_front_matter(paragraphs: list[dict], first_page_height: float,
             break
         if text.lower().rstrip(":") in ("abstract", "introduction", "keywords"):
             break
+        if text.strip() in ("摘要", "引言", "绪论", "关键词", "参考文献"):
+            break
         if paragraph["size"] >= body_size * 1.18:
             title_indices.append(index)
         else:
@@ -747,7 +827,8 @@ def _collect_references(paragraphs: list[dict]) -> list[dict]:
         role = paragraph.get("role")
         if role == "heading":
             lower = paragraph["text"].strip().lower().rstrip(":")
-            in_references = lower in ("references", "bibliography", "literature cited")
+            in_references = lower in ("references", "bibliography", "literature cited",
+                                      "参考文献", "引用文献")
             current = None
             continue
         text = paragraph["text"]
@@ -756,7 +837,8 @@ def _collect_references(paragraphs: list[dict]) -> list[dict]:
             if match or current is None:
                 if current is not None:
                     references.append(current)
-                label = match.group(1) or match.group(2) if match else str(len(references) + 1)
+                label = ((match.group(1) or match.group(2) or match.group(3))
+                         if match else str(len(references) + 1))
                 current = {
                     "label": label,
                     "text": text,
@@ -768,7 +850,7 @@ def _collect_references(paragraphs: list[dict]) -> list[dict]:
         elif paragraph.get("in_back_matter") and REFERENCE_ENTRY.match(text):
             match = REFERENCE_ENTRY.match(text)
             references.append({
-                "label": match.group(1) or match.group(2),
+                "label": match.group(1) or match.group(2) or match.group(3),
                 "text": text,
                 "page": paragraph["page"],
                 "bbox": paragraph["bbox"],
@@ -787,7 +869,7 @@ def _collect_abstract(paragraphs: list[dict]) -> dict | None:
         role = paragraph.get("role")
         if role == "heading":
             lower = paragraph["text"].strip().lower().rstrip(":")
-            if lower == "abstract":
+            if lower in ("abstract", "摘要", "概要", "内容摘要"):
                 collecting = True
                 continue
             if collecting:
@@ -823,11 +905,20 @@ def _full_text(pages) -> str:
                 parts.append(block["text"])
             elif kind == "table":
                 table = _table_for_block(page, block)
-                if table is None or table.get("merged_into") is not None:
-                    # A continuation's rows are emitted once, with the table
-                    # they were merged into on the earlier page.
+                if table is None:
                     continue
-                for row in table["rows"]:
+                # A cross-page table keeps one grid in `structure`, but its text
+                # is emitted page by page: page 1's rows at page 1, the
+                # continuation's rows at page 2, where its caption also lives.
+                row_pages = table.get("row_pages") or []
+                block_page = block.get("page")
+                skip = table.get("header_rows", 0) if table.get("merged_into") else 0
+                for index, row in enumerate(table["rows"]):
+                    if index < skip:
+                        continue
+                    page_of_row = row_pages[index] if index < len(row_pages) else table["page"]
+                    if row_pages and block_page is not None and page_of_row != block_page:
+                        continue
                     cells = [cell.get("text", "") for cell in row if not cell.get("covered")]
                     line = "\t".join(value for value in cells if value)
                     if line:

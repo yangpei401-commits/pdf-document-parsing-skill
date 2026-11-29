@@ -45,6 +45,7 @@ ALIASES = {
     "year": ["year", "publication_year", "pub_year"],
     "language": ["language", "lang"],
     "columns": ["columns", "column_count", "layout_columns"],
+    "table_columns": ["table_columns", "table_cols", "max_table_columns"],
     "reading_order": ["reading_order", "order", "block_order"],
 }
 
@@ -126,7 +127,12 @@ def extract_contract_types(case: dict) -> dict[str, str]:
 
 
 def type_matches(value, declared: str) -> bool:
-    expected = TYPE_CHECKS.get(declared.strip().lower())
+    name = declared.strip().lower()
+    # "string[]", "list<string>", "array of integer" all mean a list.
+    if name.endswith("[]") or name.startswith(("list<", "array<", "sequence<", "set<")) \
+            or name.startswith("array of "):
+        return isinstance(value, list)
+    expected = TYPE_CHECKS.get(name)
     if expected is None or value is None:
         return True
     if isinstance(value, bool) and bool not in expected:
@@ -246,8 +252,10 @@ def build_values(parsed: dict) -> dict:
         "metadata": document.get("metadata", {}),
         "doi": _doi(parsed),
         "year": _year(parsed),
-        "language": None,
+        "language": document.get("language"),
         "columns": [page.get("columns") for page in parsed.get("layout", {}).get("pages", [])],
+        "table_columns": max((table.get("n_cols", 0) for table in parsed.get("tables") or []),
+                             default=None),
         "reading_order": parsed.get("layout", {}).get("pages", []),
         "_quality": quality,
     }

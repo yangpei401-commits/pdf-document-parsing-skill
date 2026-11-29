@@ -23,6 +23,7 @@ FIXTURE_LABELS = {
     "table_merged": "merged-table",
     "table_paged": "paged-table",
     "equations": "equations",
+    "chinese_two_column": "Chinese two-column",
     "scanned": "scanned (OCR)",
 }
 REAL_LABELS = {
@@ -127,7 +128,7 @@ def main() -> int:
         mean_r = sum(r["recall"] for r in headings["papers"]) / len(headings["papers"])
         heading_rows.append(f"| **mean** | | | **{mean_p:.3f}** | **{mean_r:.3f}** | |")
     evaldoc = replace_block(evaldoc, "| Paper | Sections expected |",
-                            "\n\nPrecision became measurable", "\n".join(heading_rows))
+                            "\n\nThe audit that produced this", "\n".join(heading_rows))
     io.open(eval_path, "w", encoding="utf-8", newline="\n").write(evaldoc)
 
     # ---- characterization ----------------------------------------------

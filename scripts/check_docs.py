@@ -66,8 +66,6 @@ def check() -> list[str]:
             problems.append(f"README.md does not mention {record['pdf']} recall {recall}")
         if seconds not in readme:
             problems.append(f"README.md does not mention {record['pdf']} time {seconds}")
-        if record["pdf"].replace(".pdf", "") == "2105.05233":
-            problems.append("README.md still lists a paper whose download was incomplete")
 
     characterization = _load("characterization.json") or {}
     deviations = characterization.get("deviations_from_paper") or []

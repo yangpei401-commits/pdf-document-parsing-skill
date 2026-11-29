@@ -2,19 +2,60 @@
   "corpus": "results\\corpus",
   "cases": [
     {
+      "case_id": "chinese_two_column",
+      "pdf": "chinese_two_column.pdf",
+      "opened": true,
+      "backend": "builtin",
+      "tokens": {
+        "truth": 252,
+        "skill": 248,
+        "stream_spaced": 248,
+        "stream_raw": 248
+      },
+      "reading_order": {
+        "skill": 0.9841,
+        "stream_spaced": 0.9841,
+        "stream_raw": 0.9841
+      },
+      "char_order": {
+        "skill": 0.9843
+      },
+      "columns": {
+        "expected": [
+          2
+        ],
+        "detected": [
+          2
+        ],
+        "match": true
+      },
+      "tables": {
+        "count_truth": 0,
+        "count_predicted": 0
+      },
+      "headings": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "truth": 4,
+        "predicted": 4
+      },
+      "char_recall": 1.0
+    },
+    {
       "case_id": "equations",
       "pdf": "equations.pdf",
       "opened": true,
       "backend": "builtin",
       "tokens": {
         "truth": 69,
-        "skill": 66,
-        "stream_spaced": 65,
+        "skill": 69,
+        "stream_spaced": 69,
         "stream_raw": 62
       },
       "reading_order": {
-        "skill": 0.8551,
-        "stream_spaced": 0.8841,
+        "skill": 0.942,
+        "stream_spaced": 1.0,
         "stream_raw": 0.8406
       },
       "char_order": {
@@ -97,12 +138,12 @@
       "tokens": {
         "truth": 46,
         "skill": 46,
-        "stream_spaced": 42,
+        "stream_spaced": 43,
         "stream_raw": 31
       },
       "reading_order": {
         "skill": 1.0,
-        "stream_spaced": 0.7826,
+        "stream_spaced": 0.8261,
         "stream_raw": 0.5
       },
       "char_order": {
@@ -136,12 +177,12 @@
         "stream_raw": 27
       },
       "reading_order": {
-        "skill": 0.8293,
-        "stream_spaced": 0.7209,
+        "skill": 1.0,
+        "stream_spaced": 0.8837,
         "stream_raw": 0.4146
       },
       "char_order": {
-        "skill": 0.7812
+        "skill": 1.0
       },
       "columns": {
         "expected": [
@@ -169,12 +210,12 @@
       "tokens": {
         "truth": 153,
         "skill": 153,
-        "stream_spaced": 128,
+        "stream_spaced": 132,
         "stream_raw": 126
       },
       "reading_order": {
         "skill": 1.0,
-        "stream_spaced": 0.6732,
+        "stream_spaced": 0.7255,
         "stream_raw": 0.6601
       },
       "char_order": {
@@ -217,12 +258,12 @@
       "tokens": {
         "truth": 452,
         "skill": 458,
-        "stream_spaced": 435,
+        "stream_spaced": 445,
         "stream_raw": 433
       },
       "reading_order": {
         "skill": 0.9869,
-        "stream_spaced": 0.7898,
+        "stream_spaced": 0.8252,
         "stream_raw": 0.7898
       },
       "char_order": {
@@ -254,10 +295,10 @@
     }
   ],
   "aggregate": {
-    "cases": 6,
-    "skill_mean": 0.9335,
-    "stream_spaced_mean": 0.6418,
-    "stream_raw_mean": 0.5342
+    "cases": 7,
+    "skill_mean": 0.9775,
+    "stream_spaced_mean": 0.7492,
+    "stream_raw_mean": 0.5985
   },
   "aggregate_tables": {
     "cases": 2,

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -246,6 +247,81 @@ def two_column(path: str) -> dict:
     }
 
 
+def chinese_two_column(path: str) -> dict:
+    """A Chinese two-column page: CJK wraps without spaces and reads column-wise."""
+    writer = PdfWriter()
+    page = writer.add_page()
+    blocks: list[dict] = []
+    tokens: list[str] = []
+
+    def wrap_cjk(text: str, width: float, size: float) -> list[str]:
+        per_line = max(1, int(width // size))
+        return [text[i:i + per_line] for i in range(0, len(text), per_line)]
+
+    def draw(x, y, text, size, width, indent_chars=0, kind="paragraph"):
+        lines = wrap_cjk(text, width - indent_chars * size, size)
+        top = y
+        for index, line in enumerate(lines):
+            offset = indent_chars * size if index == 0 else 0.0
+            page.text_cjk(x + offset, y, line, size)
+            y += size * 1.6
+        block = {"type": kind, "page": 1,
+                 "bbox": [x, top, x + width, y], "text": text, "lines": []}
+        blocks.append(block)
+        tokens.extend(re.findall(r"[a-z0-9]+|[\u3400-\u9fff]", text.lower()))
+        return y
+
+    title = "文献文档解析方法研究"
+    page.text_cjk(54, 60, title, 18)
+    blocks.append({"type": "title", "page": 1, "bbox": [54, 60, 558, 84],
+                   "text": title, "lines": []})
+    tokens.extend(re.findall(r"[\u3400-\u9fff]", title))
+
+    abstract = "本文提出一种面向科研文献的结构化解析方法，能够还原多栏阅读顺序、表格行列与公式上下标。"
+    page.text_cjk(54, 100, "摘要", 12)
+    tokens.extend(["摘", "要"])
+    blocks.append({"type": "heading", "page": 1, "bbox": [54, 100, 120, 116],
+                   "text": "摘要", "lines": []})
+    draw(54, 124, abstract, 10, 504)
+
+    left_x, right_x, col_w = 54.0, 315.0, 243.0
+    body = ("中文段落没有词间空格，换行时也不应插入空格。解析器必须按字形位置判断"
+            "断行，而不是按空白字符切分，否则整段文字会被空格割裂。")
+    page.text_cjk(left_x, 180, "1 引言", 13)
+    tokens.extend(["1", "引", "言"])
+    blocks.append({"type": "heading", "page": 1, "bbox": [left_x, 180, left_x + 120, 198],
+                   "text": "1 引言", "lines": []})
+    left_y = draw(left_x, 210, body, 10, col_w)
+    left_y = draw(left_x, left_y + 14, body, 10, col_w)
+
+    page.text_cjk(right_x, 180, "2 方法", 13)
+    tokens.extend(["2", "方", "法"])
+    blocks.append({"type": "heading", "page": 1, "bbox": [right_x, 180, right_x + 120, 198],
+                   "text": "2 方法", "lines": []})
+    right_y = draw(right_x, 210, body, 10, col_w)
+    ref_y = draw(right_x, right_y + 14, "参考文献", 10, col_w, kind="heading")
+    tokens.extend(["参", "考", "文", "献"])
+    reference = "［1］张三，李四．文献解析方法研究．示例学报，2024．"
+    page.text_cjk(right_x, ref_y + 8, reference, 9)
+    tokens.extend(re.findall(r"[\u3400-\u9fff]|[0-9]+", reference))
+    blocks.append({"type": "paragraph", "page": 1,
+                   "bbox": [right_x, ref_y + 8, right_x + col_w, ref_y + 22],
+                   "text": reference, "lines": []})
+
+    writer.save(path)
+    return {
+        "case_id": "chinese_two_column",
+        "pdf": os.path.basename(path),
+        "pages": 1,
+        "columns": [2],
+        "blocks": blocks,
+        "tokens": tokens,
+        "tables": [],
+        "headings": ["摘要", "1 引言", "2 方法", "参考文献"],
+        "language": "zh",
+    }
+
+
 def three_column(path: str) -> dict:
     writer = PdfWriter()
     blocks: list[dict] = []
@@ -402,8 +478,13 @@ def table_paged(path: str) -> dict:
     page2.text(54, 60, "Table 2: Per-benchmark scores, continued.(continued)", 8.5, "F3")
     bbox2 = _draw_table(page2, 54, 80, col_widths, rows_page2, 18.0, 1)
     all_rows = rows_page1 + rows_page2[1:]
+    # Physical order: page 1 caption, page 1 rows, page 2 caption, page 2 rows.
     tokens.extend("Table 2: Per-benchmark scores, continued across the page break.".split())
+    for row in rows_page1:
+        tokens.extend(part for part in row if part)
     tokens.extend("Table 2: Per-benchmark scores, continued.(continued)".split())
+    for row in rows_page2[1:]:
+        tokens.extend(part for part in row if part)
     blocks.append({
         "type": "table",
         "page": 1,
@@ -416,8 +497,6 @@ def table_paged(path: str) -> dict:
         "text": " ".join(part for row in all_rows for part in row if part),
         "lines": [],
     })
-    for row in all_rows:
-        tokens.extend(part for part in row if part)
     writer.save(path)
     return {
         "case_id": "table_paged",
@@ -571,7 +650,7 @@ def truncated(path: str) -> dict:
 def main(out_dir: str) -> int:
     os.makedirs(out_dir, exist_ok=True)
     builders = [two_column, three_column, table_merged, table_paged, equations,
-                scanned, truncated]
+                chinese_two_column, scanned, truncated]
     manifest = []
     for builder in builders:
         name = builder.__name__

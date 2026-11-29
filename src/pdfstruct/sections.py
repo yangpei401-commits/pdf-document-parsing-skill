@@ -12,7 +12,10 @@ from __future__ import annotations
 import re
 import statistics
 
-NUMBERED = re.compile(r"^(?P<num>\d{1,2}(?:\.\d{1,2}){0,3})\.?\s+(?P<title>\S.*)$")
+# "2 Method" and the Chinese "2方法" are the same heading: Chinese typesetting
+# often omits the space, so a CJK character directly after the number counts.
+NUMBERED = re.compile(
+    r"^(?P<num>\d{1,2}(?:\.\d{1,2}){0,3})\.?(?:\s+|(?=[\u3400-\u9fff]))(?P<title>\S.*)$")
 ROMAN = re.compile(r"^(?P<num>[IVX]{1,5})\.\s+(?P<title>\S.*)$")
 LETTER = re.compile(r"^(?P<num>[A-Z])\.\s+(?P<title>\S.*)$")
 APPENDIX = re.compile(r"^(?:Appendix|APPENDIX)\s*(?P<num>[A-Z0-9]*)\.?\s*(?P<title>.*)$")
@@ -43,9 +46,15 @@ NAMED = {
     "acknowledgment": 1,
     "references": 1,
     "bibliography": 1,
+    # Chinese papers: the same nine sections, written in Chinese.
+    "摘要": 1, "引言": 1, "绪论": 1, "前言": 1, "概述": 1,
+    "相关工作": 1, "研究现状": 1, "背景": 1, "方法": 1, "实验": 1,
+    "结果": 1, "讨论": 1, "结论": 1, "总结": 1, "展望": 1,
+    "致谢": 1, "参考文献": 1, "附录": 1,
 }
 BACK_MATTER = {"references", "bibliography", "acknowledgments", "acknowledgements",
-               "acknowledgment", "appendix", "supplementary material"}
+               "acknowledgment", "appendix", "supplementary material",
+               "参考文献", "致谢", "附录"}
 
 
 def _normalise(text: str) -> str:
@@ -126,9 +135,12 @@ def _looks_like_heading(paragraph: dict, body: float) -> bool:
         return False
     # Reject code listings and symbol soup: a heading is mostly letters.
     letters = sum(1 for ch in raw if ch.isalpha())
-    if letters < 0.55 * len(raw):
+    numbered_early = _number_match(raw) is not None
+    if letters < 0.55 * len(raw) and not numbered_early:
         return False
-    if len(words) == 1 and letters < 0.8 * len(raw):
+    # "1引言" is one word with a digit in it; the ratio guard that rejects symbol
+    # soup must not be applied to a numbered heading.
+    if len(words) == 1 and letters < 0.8 * len(raw) and not numbered_early:
         return False
     text = raw
     if text.endswith((".", ",", ";")) and not text.endswith("..."):
@@ -161,6 +173,10 @@ def _looks_like_heading(paragraph: dict, body: float) -> bool:
             return False
         tail_words = tail.split()
         if len(tail_words) > 12:
+            return False
+        # "1年" / "3个" are running text, not sections: a numbered heading whose
+        # title is a single CJK character is almost always a quantity.
+        if len(tail) == 1 and "\u3400" <= tail <= "\u9fff":
             return False
         if len(tail_words) >= 5 and \
                 sum(1 for w in tail_words if w[:1].islower()) > 0.6 * len(tail_words):

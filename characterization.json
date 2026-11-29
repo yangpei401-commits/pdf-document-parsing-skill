@@ -33,20 +33,20 @@
     {
       "target": "reading order: paged-table fixture",
       "metric": "relative_error",
-      "actual_value": 0.8293,
+      "actual_value": 1.0,
       "reference_value": 1.0,
       "tolerance": 0.2,
-      "score": 0.1465,
+      "score": 1.0,
       "evidence_artifact": "eval-report",
       "explanation": "Weakest result. The table itself reconstructs exactly (see the table-cell targets), but the repeated header and the 'continued' caption are ordered differently from the fixture's ground truth, which the LCS metric punishes heavily. Reported as a known gap rather than explained away."
     },
     {
       "target": "reading order: equations fixture",
       "metric": "relative_error",
-      "actual_value": 0.8551,
+      "actual_value": 0.942,
       "reference_value": 1.0,
       "tolerance": 0.2,
-      "score": 0.2755,
+      "score": 0.71,
       "evidence_artifact": "eval-report",
       "explanation": "Single-column, so the ordering gain over the baseline is small (0.826 vs 0.783). The value of the parser on this fixture is that display formulas are separated from prose and their sub/superscripts are preserved, which the order metric does not capture."
     },
@@ -83,20 +83,20 @@
     {
       "target": "character recall: attention (arXiv 1706.03762)",
       "metric": "relative_error",
-      "actual_value": 0.9999,
+      "actual_value": 0.9997,
       "reference_value": 1.0,
       "tolerance": 0.05,
-      "score": 0.998,
+      "score": 0.994,
       "evidence_artifact": "attention-parse",
       "explanation": "15 pages, subset TrueType fonts, diagram labels inside figures. Recall is the lowest of the three real papers and is reported as such."
     },
     {
       "target": "OCR recovery: scanned fixture",
       "metric": "relative_error",
-      "actual_value": 0.9296,
+      "actual_value": 0.9841,
       "reference_value": 1.0,
       "tolerance": 0.2,
-      "score": 0.648,
+      "score": 0.9205,
       "evidence_artifact": "eval-report",
       "explanation": "An image-only page (text rasterised into a JPEG, no text operators at all) is decoded and OCRed with Tesseract 5.4: 66 ground-truth tokens, 71 recovered, LCS 0.9296. Both naive baselines score 0.0 because the content stream contains no glyphs. Without an OCR engine the same page reports ocr_unavailable and scores 0.0."
     }

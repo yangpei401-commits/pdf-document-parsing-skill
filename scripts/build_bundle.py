@@ -35,7 +35,7 @@ ALLOWED_EXTENSIONS = {".py", ".json", ".md", ".txt", ".yaml", ".yml", ".csv", ".
 SKIP_DIRS = {"__pycache__", ".git", ".pytest_cache", ".github"}
 # The trace is copied to traces/ at the root; keeping a second copy inside
 # outputs/ only risks divergence and fails the resource-type check (.jsonl).
-SKIP_TOP_LEVEL = {"trace", "tests"}
+SKIP_TOP_LEVEL = {"trace"}
 SKIP_EXTENSIONS = {".pyc", ".pyo"}
 SECRET = re.compile(r"(asp_[A-Za-z0-9]{16,}"
                      r"|ghp_[A-Za-z0-9]{20,}"
@@ -44,6 +44,10 @@ SECRET = re.compile(r"(asp_[A-Za-z0-9]{16,}"
 # Regenerable corpus artefacts: make_corpus.py / evaluate.py recreate all three.
 EXCLUDE_FROM_OUTPUTS = ("results/corpus/",)
 EXCLUDE_NAMES = {"results/corpus/manifest.json", "results/result.json"}
+# Extracted text from third-party papers: regenerable given the PDFs, and better
+# left out of a redistribution. The space goes to tests/, which is what a reader
+# needs to re-run anything.
+EXCLUDE_PREFIXES = ("results/parsed/",)
 
 
 def build(submission: str, out_zip: str, native_trace: str | None,
@@ -69,6 +73,18 @@ def build(submission: str, out_zip: str, native_trace: str | None,
         return skipped
 
     shutil.copytree(submission, outputs, ignore=ignore)
+
+    for relative in sorted(EXCLUDE_NAMES):
+        target = os.path.join(outputs, relative.replace("/", os.sep))
+        if os.path.exists(target):
+            os.remove(target)
+            notes.append(f"not copied into outputs/: {relative} (regenerable)")
+
+    for prefix in EXCLUDE_PREFIXES:
+        target = os.path.join(outputs, prefix.rstrip("/"))
+        if os.path.isdir(target):
+            shutil.rmtree(target)
+            notes.append(f"not copied into outputs/: {prefix} (regenerable)")
 
     for name in SKIP_TOP_LEVEL:
         stale = os.path.join(outputs, name)

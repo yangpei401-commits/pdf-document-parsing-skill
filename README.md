@@ -98,13 +98,14 @@ arrive out of order.
 
 | Fixture | This parser | stream order + spaces | stream order, raw | char-level |
 |---|---|---|---|---|
-| two-column | **0.987** | 0.790 | 0.790 | 0.978 |
-| three-column | **1.000** | 0.673 | 0.660 | 1.000 |
-| merged-table | **1.000** | 0.783 | 0.500 | 1.000 |
-| paged-table | **0.829** | 0.721 | 0.415 | 0.781 |
-| equations | **0.855** | 0.884 | 0.841 | 0.955 |
+| two-column | **0.987** | 0.825 | 0.790 | 0.978 |
+| three-column | **1.000** | 0.726 | 0.660 | 1.000 |
+| merged-table | **1.000** | 0.826 | 0.500 | 1.000 |
+| paged-table | **1.000** | 0.884 | 0.415 | 1.000 |
+| equations | **0.942** | 1.000 | 0.841 | 0.955 |
+| Chinese two-column | **0.984** | 0.984 | 0.984 | 0.984 |
 | scanned (OCR) | **0.930** | 0.000 | 0.000 | 0.883 |
-| mean | **0.933** | 0.642 | 0.534 | — |
+| mean | **0.978** | 0.749 | 0.599 | — |
 
 Table reconstruction on the fixtures: **1.000** cell accuracy (exact cell text,
 including merged cells). Heading F1: 1.00 on the single-page fixtures, 0.89 on the
@@ -114,8 +115,9 @@ Real papers, parsed with the built-in backend:
 
 | PDF | Pages | Time | Char recall | Tables | Headings |
 |---|---|---|---|---|---|
-| tracemonkey (PLDI'09, 1.0 MB) | 14 | 0.65 s | 0.995 | 1 | 26 |
-| 1706.03762 (Attention, 1.5 MB) | 15 | 0.47 s | 1.000 | 4 | 30 |
+| tracemonkey (PLDI'09, 1.0 MB) | 14 | 1.21 s | 0.995 | 1 | 26 |
+| 1706.03762 (Attention, 1.5 MB) | 15 | 0.81 s | 1.000 | 4 | 30 |
+| 2105.05233 (DDPM, 1.7 MB) | 44 | 2.93 s | 0.992 | 11 | 32 |
 
 Per-case detail, including the two-column and three-column gaps, is in
 [references/EVAL.md](references/EVAL.md).

@@ -40,6 +40,10 @@ not whether a claim is true.
 
 ## Run it
 
+Paths below are relative to the directory this `SKILL.md` is installed in. If the
+resources were not installed beside it, the bundle keeps them under `outputs/`, so
+`outputs/scripts/parse_pdf.py` is the same entry point.
+
 ```bash
 python3 scripts/parse_pdf.py \
     --input /input/paper.pdf \
