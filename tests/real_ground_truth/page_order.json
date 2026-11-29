@@ -1,0 +1,64 @@
+{
+  "tracemonkey": {
+    "page": 2,
+    "method": "Annotated by reading the page text: each entry is a paragraph opening, and every boundary was checked to continue the sentence before it. Left column prose precedes right column prose; the code figure and its legend sit inside the right column above the prose there.",
+    "expected": [
+      {
+        "prefix": "Hence, recording and compiling a trace",
+        "column": 0
+      },
+      {
+        "prefix": "Every compiled trace contains all the guards",
+        "column": 0
+      },
+      {
+        "prefix": "Nested loops can be dif",
+        "column": 0
+      },
+      {
+        "prefix": "We solve the nested loop problem",
+        "column": 0
+      },
+      {
+        "prefix": "These techniques allow a VM",
+        "column": 0
+      },
+      {
+        "prefix": "We implemented these techniques",
+        "column": 0
+      },
+      {
+        "prefix": "This paper makes the following contributions",
+        "column": 0
+      },
+      {
+        "prefix": "We explain an algorithm for dynamically forming",
+        "column": 0
+      },
+      {
+        "prefix": "We explain how to speculatively generate",
+        "column": 0
+      },
+      {
+        "prefix": "We validate our tracing techniques",
+        "column": 0
+      },
+      {
+        "prefix": "The remainder of this paper is organized",
+        "column": 0
+      },
+      {
+        "prefix": "2. Overview: Example Tracing Run",
+        "column": 1
+      },
+      {
+        "prefix": "This section provides an overview of our system",
+        "column": 1
+      },
+      {
+        "prefix": "TraceMonkey always begins executing a program",
+        "column": 1
+      }
+    ]
+  }
+}

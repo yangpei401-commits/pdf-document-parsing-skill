@@ -1,0 +1,266 @@
+{
+  "corpus": "results\\corpus",
+  "cases": [
+    {
+      "case_id": "equations",
+      "pdf": "equations.pdf",
+      "opened": true,
+      "backend": "builtin",
+      "tokens": {
+        "truth": 69,
+        "skill": 66,
+        "stream_spaced": 65,
+        "stream_raw": 62
+      },
+      "reading_order": {
+        "skill": 0.8551,
+        "stream_spaced": 0.8841,
+        "stream_raw": 0.8406
+      },
+      "char_order": {
+        "skill": 0.9554
+      },
+      "columns": {
+        "expected": [
+          1
+        ],
+        "detected": [
+          1
+        ],
+        "match": true
+      },
+      "tables": {
+        "count_truth": 0,
+        "count_predicted": 0
+      },
+      "headings": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "truth": 1,
+        "predicted": 1
+      },
+      "formulas": {
+        "expected": 3,
+        "detected": 0
+      },
+      "char_recall": 1.0
+    },
+    {
+      "case_id": "scanned",
+      "pdf": "scanned.pdf",
+      "opened": true,
+      "backend": "builtin",
+      "tokens": {
+        "truth": 66,
+        "skill": 71,
+        "stream_spaced": 0,
+        "stream_raw": 0
+      },
+      "reading_order": {
+        "skill": 0.9296,
+        "stream_spaced": 0.0,
+        "stream_raw": 0.0
+      },
+      "char_order": {
+        "skill": 0.8834
+      },
+      "columns": {
+        "expected": [
+          1
+        ],
+        "detected": [
+          1
+        ],
+        "match": true
+      },
+      "tables": {
+        "count_truth": 0,
+        "count_predicted": 0
+      },
+      "ocr": {
+        "native_chars": 0,
+        "used": true,
+        "engine": [
+          "tesseract"
+        ],
+        "unavailable": false,
+        "recovered_chars": 413
+      },
+      "char_recall": null
+    },
+    {
+      "case_id": "table_merged",
+      "pdf": "table_merged.pdf",
+      "opened": true,
+      "backend": "builtin",
+      "tokens": {
+        "truth": 46,
+        "skill": 46,
+        "stream_spaced": 42,
+        "stream_raw": 31
+      },
+      "reading_order": {
+        "skill": 1.0,
+        "stream_spaced": 0.7826,
+        "stream_raw": 0.5
+      },
+      "char_order": {
+        "skill": 1.0
+      },
+      "columns": {
+        "expected": [
+          1
+        ],
+        "detected": [
+          1
+        ],
+        "match": true
+      },
+      "tables": {
+        "count_truth": 1,
+        "count_predicted": 1,
+        "cell_accuracy": 1.0
+      },
+      "char_recall": 1.0
+    },
+    {
+      "case_id": "table_paged",
+      "pdf": "table_paged.pdf",
+      "opened": true,
+      "backend": "builtin",
+      "tokens": {
+        "truth": 41,
+        "skill": 41,
+        "stream_spaced": 43,
+        "stream_raw": 27
+      },
+      "reading_order": {
+        "skill": 0.8293,
+        "stream_spaced": 0.7209,
+        "stream_raw": 0.4146
+      },
+      "char_order": {
+        "skill": 0.7812
+      },
+      "columns": {
+        "expected": [
+          1,
+          1
+        ],
+        "detected": [
+          1,
+          1
+        ],
+        "match": true
+      },
+      "tables": {
+        "count_truth": 1,
+        "count_predicted": 1,
+        "cell_accuracy": 1.0
+      },
+      "char_recall": 0.8857
+    },
+    {
+      "case_id": "three_column",
+      "pdf": "three_column.pdf",
+      "opened": true,
+      "backend": "builtin",
+      "tokens": {
+        "truth": 153,
+        "skill": 153,
+        "stream_spaced": 128,
+        "stream_raw": 126
+      },
+      "reading_order": {
+        "skill": 1.0,
+        "stream_spaced": 0.6732,
+        "stream_raw": 0.6601
+      },
+      "char_order": {
+        "skill": 1.0
+      },
+      "columns": {
+        "expected": [
+          3
+        ],
+        "detected": [
+          3
+        ],
+        "match": true
+      },
+      "tables": {
+        "count_truth": 0,
+        "count_predicted": 0
+      },
+      "headings": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "truth": 3,
+        "predicted": 3
+      },
+      "char_recall": 1.0
+    },
+    {
+      "case_id": "truncated",
+      "pdf": "truncated.pdf",
+      "opened": false,
+      "error": "PdfError: could not read PDF with any backend: builtin: PdfError: no pages found; pymupdf: not installed",
+      "failure_handled": true
+    },
+    {
+      "case_id": "two_column",
+      "pdf": "two_column.pdf",
+      "opened": true,
+      "backend": "builtin",
+      "tokens": {
+        "truth": 452,
+        "skill": 458,
+        "stream_spaced": 435,
+        "stream_raw": 433
+      },
+      "reading_order": {
+        "skill": 0.9869,
+        "stream_spaced": 0.7898,
+        "stream_raw": 0.7898
+      },
+      "char_order": {
+        "skill": 0.9775
+      },
+      "columns": {
+        "expected": [
+          2,
+          2
+        ],
+        "detected": [
+          2,
+          2
+        ],
+        "match": true
+      },
+      "tables": {
+        "count_truth": 0,
+        "count_predicted": 0
+      },
+      "headings": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "truth": 4,
+        "predicted": 4
+      },
+      "char_recall": 1.0
+    }
+  ],
+  "aggregate": {
+    "cases": 6,
+    "skill_mean": 0.9335,
+    "stream_spaced_mean": 0.6418,
+    "stream_raw_mean": 0.5342
+  },
+  "aggregate_tables": {
+    "cases": 2,
+    "cell_accuracy_mean": 1.0
+  }
+}

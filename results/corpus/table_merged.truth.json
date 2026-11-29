@@ -1,0 +1,200 @@
+{
+  "case_id": "table_merged",
+  "pdf": "table_merged.pdf",
+  "pages": 1,
+  "columns": [
+    1
+  ],
+  "blocks": [
+    {
+      "type": "title",
+      "page": 1,
+      "bbox": [
+        54,
+        60,
+        558,
+        74
+      ],
+      "lines": [],
+      "text": "Reading-Order Resolution for Structured Extraction from Scientific PDFs"
+    },
+    {
+      "type": "table",
+      "page": 1,
+      "bbox": [
+        54,
+        108,
+        384.0,
+        198.0
+      ],
+      "n_rows": 5,
+      "n_cols": 5,
+      "header_rows": 2,
+      "rows": [
+        [
+          "Layout",
+          "Method",
+          "Accuracy",
+          "Recall"
+        ],
+        [
+          "Two column",
+          "Ruled",
+          "0.61",
+          "0.72"
+        ],
+        [
+          "",
+          "Nested",
+          "0.68",
+          "0.79"
+        ],
+        [
+          "Three column",
+          "Ruled",
+          "0.59",
+          "0.70"
+        ],
+        [
+          "Mean",
+          "",
+          "0.63",
+          "0.74"
+        ]
+      ],
+      "spans": {
+        "1,0": [
+          2,
+          1,
+          "Two column"
+        ],
+        "4,0": [
+          1,
+          2,
+          "Mean"
+        ]
+      },
+      "text": "Layout Method Accuracy Recall Two column Ruled 0.61 0.72 Nested 0.68 0.79 Three column Ruled 0.59 0.70 Mean 0.63 0.74",
+      "lines": []
+    },
+    {
+      "type": "paragraph",
+      "page": 1,
+      "bbox": [
+        54,
+        208.0,
+        558,
+        220.0
+      ],
+      "lines": [],
+      "text": "Cells that merge horizontally or vertically must not be duplicated."
+    }
+  ],
+  "tokens": [
+    "Reading-Order",
+    "Resolution",
+    "for",
+    "Structured",
+    "Extraction",
+    "from",
+    "Scientific",
+    "PDFs",
+    "Table",
+    "1:",
+    "Reconstruction",
+    "accuracy",
+    "by",
+    "layout",
+    "class.",
+    "Layout",
+    "Method",
+    "Accuracy",
+    "Recall",
+    "Two column",
+    "Ruled",
+    "0.61",
+    "0.72",
+    "Nested",
+    "0.68",
+    "0.79",
+    "Three column",
+    "Ruled",
+    "0.59",
+    "0.70",
+    "Mean",
+    "0.63",
+    "0.74",
+    "Cells",
+    "that",
+    "merge",
+    "horizontally",
+    "or",
+    "vertically",
+    "must",
+    "not",
+    "be",
+    "duplicated."
+  ],
+  "tables": [
+    {
+      "type": "table",
+      "page": 1,
+      "bbox": [
+        54,
+        108,
+        384.0,
+        198.0
+      ],
+      "n_rows": 5,
+      "n_cols": 5,
+      "header_rows": 2,
+      "rows": [
+        [
+          "Layout",
+          "Method",
+          "Accuracy",
+          "Recall"
+        ],
+        [
+          "Two column",
+          "Ruled",
+          "0.61",
+          "0.72"
+        ],
+        [
+          "",
+          "Nested",
+          "0.68",
+          "0.79"
+        ],
+        [
+          "Three column",
+          "Ruled",
+          "0.59",
+          "0.70"
+        ],
+        [
+          "Mean",
+          "",
+          "0.63",
+          "0.74"
+        ]
+      ],
+      "spans": {
+        "1,0": [
+          2,
+          1,
+          "Two column"
+        ],
+        "4,0": [
+          1,
+          2,
+          "Mean"
+        ]
+      },
+      "text": "Layout Method Accuracy Recall Two column Ruled 0.61 0.72 Nested 0.68 0.79 Three column Ruled 0.59 0.70 Mean 0.63 0.74",
+      "lines": []
+    }
+  ],
+  "headings": []
+}

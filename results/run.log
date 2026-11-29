@@ -1,0 +1,18 @@
+pdfstruct 1.0.1 on python 3.12.14 (Windows 11)
+corpus built in 0.11s -> results\corpus
+case               skill  spaced     raw  tables   heads   chars
+equations          0.855   0.884   0.841   0.000   1.000   0.955
+scanned            0.930   0.000   0.000   0.000   0.000   0.883
+table_merged       1.000   0.783   0.500   1.000   0.000   1.000
+table_paged        0.829   0.721   0.415   1.000   0.000   0.781
+three_column       1.000   0.673   0.660   0.000   1.000   1.000
+truncated         opening failed: PdfError: could not read PDF with any backend: builtin: PdfError: no pages found; pymupdf: not installed
+two_column         0.987   0.790   0.790   0.000   1.000   0.978
+
+mean LCS  skill 0.933  stream+spaces 0.642  stream raw 0.534
+mean table cell accuracy 1.000
+
+report: results\corpus\eval_report.json
+  1706.03762: 15p 0.47s recall=0.9999 tables=4 headings=30
+  tracemonkey: 14p 0.65s recall=0.9949 tables=1 headings=26
+wrote results\summary.json in 2.26s

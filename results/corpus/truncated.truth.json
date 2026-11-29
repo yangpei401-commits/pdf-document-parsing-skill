@@ -1,0 +1,11 @@
+{
+  "case_id": "truncated",
+  "pdf": "truncated.pdf",
+  "pages": 0,
+  "columns": [],
+  "blocks": [],
+  "tokens": [],
+  "tables": [],
+  "headings": [],
+  "expect_failure": true
+}

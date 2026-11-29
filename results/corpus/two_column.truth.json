@@ -1,0 +1,1055 @@
+{
+  "case_id": "two_column",
+  "pdf": "two_column.pdf",
+  "pages": 2,
+  "columns": [
+    2,
+    2
+  ],
+  "blocks": [
+    {
+      "type": "title",
+      "page": 1,
+      "bbox": [
+        54,
+        70,
+        558,
+        108
+      ],
+      "lines": [],
+      "text": "Reading-Order Resolution for Structured Extraction from Scientific PDFs"
+    },
+    {
+      "type": "authors",
+      "page": 1,
+      "bbox": [
+        54,
+        118,
+        558,
+        142
+      ],
+      "lines": [],
+      "text": "A. Researcher, B. Engineer, C. Scientist"
+    },
+    {
+      "type": "heading",
+      "page": 1,
+      "bbox": [
+        54,
+        164,
+        160,
+        178
+      ],
+      "lines": [],
+      "text": "Abstract"
+    },
+    {
+      "type": "paragraph",
+      "page": 1,
+      "bbox": [
+        54,
+        182,
+        558,
+        242
+      ],
+      "lines": [
+        {
+          "text": "Extracting structured content from scientific PDFs is limited less by text recognition than by reading order: two-column layouts",
+          "bbox": [
+            54.0,
+            182,
+            539.2505,
+            191.5
+          ]
+        },
+        {
+          "text": "interleave baselines, so a stream-order extractor returns sentences spliced from both columns. We describe a parser that resolves",
+          "bbox": [
+            54.0,
+            194.5,
+            541.274,
+            204.0
+          ]
+        },
+        {
+          "text": "columns, tables, formulas and section hierarchy from glyph geometry alone, anchors every object to a page and a bounding box, and",
+          "bbox": [
+            54.0,
+            207.0,
+            557.405,
+            216.5
+          ]
+        },
+        {
+          "text": "reports where it is uncertain.",
+          "bbox": [
+            54.0,
+            219.5,
+            162.433,
+            229.0
+          ]
+        }
+      ],
+      "text": "Extracting structured content from scientific PDFs is limited less by text recognition than by reading order: two-column layouts interleave baselines, so a stream-order extractor returns sentences spliced from both columns. We describe a parser that resolves columns, tables, formulas and section hierarchy from glyph geometry alone, anchors every object to a page and a bounding box, and reports where it is uncertain."
+    },
+    {
+      "type": "heading",
+      "page": 1,
+      "bbox": [
+        54.0,
+        248.0,
+        254.0,
+        263.0
+      ],
+      "lines": [],
+      "text": "1  Introduction"
+    },
+    {
+      "type": "paragraph",
+      "page": 1,
+      "bbox": [
+        54.0,
+        268.0,
+        297.0,
+        308.0
+      ],
+      "lines": [
+        {
+          "text": "Reading order is the first thing a parser gets wrong and the",
+          "bbox": [
+            66.0,
+            268.0,
+            288.946,
+            277.5
+          ]
+        },
+        {
+          "text": "last thing a consumer notices. A two-column page stores",
+          "bbox": [
+            54.0,
+            280.5,
+            269.04200000000003,
+            290.0
+          ]
+        },
+        {
+          "text": "glyphs in the order the typesetter emitted them, which rarely",
+          "bbox": [
+            54.0,
+            293.0,
+            283.5485,
+            302.5
+          ]
+        },
+        {
+          "text": "matches the order a reader follows. The failure is quiet: the",
+          "bbox": [
+            54.0,
+            305.5,
+            278.5135,
+            315.0
+          ]
+        },
+        {
+          "text": "extracted text is fluent, grammatical, and wrong, because it",
+          "bbox": [
+            54.0,
+            318.0,
+            278.523,
+            327.5
+          ]
+        },
+        {
+          "text": "alternates between columns at every line.",
+          "bbox": [
+            54.0,
+            330.5,
+            210.712,
+            340.0
+          ]
+        }
+      ],
+      "text": "Reading order is the first thing a parser gets wrong and the last thing a consumer notices. A two-column page stores glyphs in the order the typesetter emitted them, which rarely matches the order a reader follows. The failure is quiet: the extracted text is fluent, grammatical, and wrong, because it alternates between columns at every line."
+    },
+    {
+      "type": "paragraph",
+      "page": 1,
+      "bbox": [
+        54.0,
+        353.0,
+        297.0,
+        393.0
+      ],
+      "lines": [
+        {
+          "text": "Rule-based correction starts from whitespace. A vertical",
+          "bbox": [
+            66.0,
+            353.0,
+            279.95899999999995,
+            362.5
+          ]
+        },
+        {
+          "text": "gutter that no glyph crosses separates two blocks that can be",
+          "bbox": [
+            54.0,
+            365.5,
+            283.0165,
+            375.0
+          ]
+        },
+        {
+          "text": "read independently, and recursing on each block recovers",
+          "bbox": [
+            54.0,
+            378.0,
+            272.4335,
+            387.5
+          ]
+        },
+        {
+          "text": "nested layouts such as a three-column appendix inside a",
+          "bbox": [
+            54.0,
+            390.5,
+            266.6575,
+            400.0
+          ]
+        },
+        {
+          "text": "two-column paper. Full-width objects break the gutter and",
+          "bbox": [
+            54.0,
+            403.0,
+            275.635,
+            412.5
+          ]
+        },
+        {
+          "text": "force a horizontal cut instead, which is what keeps a",
+          "bbox": [
+            54.0,
+            415.5,
+            252.398,
+            425.0
+          ]
+        },
+        {
+          "text": "spanning title out of the column flow.",
+          "bbox": [
+            54.0,
+            428.0,
+            197.2885,
+            437.5
+          ]
+        }
+      ],
+      "text": "Rule-based correction starts from whitespace. A vertical gutter that no glyph crosses separates two blocks that can be read independently, and recursing on each block recovers nested layouts such as a three-column appendix inside a two-column paper. Full-width objects break the gutter and force a horizontal cut instead, which is what keeps a spanning title out of the column flow."
+    },
+    {
+      "type": "footnote",
+      "page": 1,
+      "bbox": [
+        54.0,
+        712,
+        314.0,
+        726
+      ],
+      "lines": [],
+      "text": "1 This work was supported by the Example Foundation under grant 42-0001."
+    },
+    {
+      "type": "paragraph",
+      "page": 1,
+      "bbox": [
+        315.0,
+        248.0,
+        558.0,
+        288.0
+      ],
+      "lines": [
+        {
+          "text": "Tables need a second pass. Ruled tables give their grid away",
+          "bbox": [
+            327.0,
+            248.0,
+            557.3275,
+            257.5
+          ]
+        },
+        {
+          "text": "through the rules themselves, but the cells they bound may",
+          "bbox": [
+            315.0,
+            260.5,
+            538.231,
+            270.0
+          ]
+        },
+        {
+          "text": "merge, so a reconstruction has to carry row spans and",
+          "bbox": [
+            315.0,
+            273.0,
+            518.6705,
+            282.5
+          ]
+        },
+        {
+          "text": "column spans rather than duplicating a value across every",
+          "bbox": [
+            315.0,
+            285.5,
+            534.5070000000001,
+            295.0
+          ]
+        },
+        {
+          "text": "cell it covers. Borderless tables are weaker evidence and",
+          "bbox": [
+            315.0,
+            298.0,
+            529.472,
+            307.5
+          ]
+        },
+        {
+          "text": "should be marked as such instead of being reported with the",
+          "bbox": [
+            315.0,
+            310.5,
+            542.962,
+            320.0
+          ]
+        },
+        {
+          "text": "same confidence.",
+          "bbox": [
+            315.0,
+            323.0,
+            380.949,
+            332.5
+          ]
+        }
+      ],
+      "text": "Tables need a second pass. Ruled tables give their grid away through the rules themselves, but the cells they bound may merge, so a reconstruction has to carry row spans and column spans rather than duplicating a value across every cell it covers. Borderless tables are weaker evidence and should be marked as such instead of being reported with the same confidence."
+    },
+    {
+      "type": "heading",
+      "page": 1,
+      "bbox": [
+        315.0,
+        345.5,
+        475.0,
+        360.5
+      ],
+      "lines": [],
+      "text": "2  Method"
+    },
+    {
+      "type": "paragraph",
+      "page": 1,
+      "bbox": [
+        315.0,
+        365.5,
+        558.0,
+        405.5
+      ],
+      "lines": [
+        {
+          "text": "Formulas are a structural problem before they are a",
+          "bbox": [
+            327.0,
+            365.5,
+            521.693,
+            375.0
+          ]
+        },
+        {
+          "text": "mathematical one. A display equation is centred in its",
+          "bbox": [
+            315.0,
+            378.0,
+            518.9649999999999,
+            387.5
+          ]
+        },
+        {
+          "text": "column, often numbered at the right margin, and uses a",
+          "bbox": [
+            315.0,
+            390.5,
+            524.76,
+            400.0
+          ]
+        },
+        {
+          "text": "smaller font for super and subscripts. Detecting those three",
+          "bbox": [
+            315.0,
+            403.0,
+            539.0005,
+            412.5
+          ]
+        },
+        {
+          "text": "signals is enough to keep an equation out of the prose flow",
+          "bbox": [
+            315.0,
+            415.5,
+            538.4875,
+            425.0
+          ]
+        },
+        {
+          "text": "and to preserve its symbols, which is what a downstream",
+          "bbox": [
+            315.0,
+            428.0,
+            531.3625,
+            437.5
+          ]
+        },
+        {
+          "text": "reader actually needs.",
+          "bbox": [
+            315.0,
+            440.5,
+            397.5645,
+            450.0
+          ]
+        }
+      ],
+      "text": "Formulas are a structural problem before they are a mathematical one. A display equation is centred in its column, often numbered at the right margin, and uses a smaller font for super and subscripts. Detecting those three signals is enough to keep an equation out of the prose flow and to preserve its symbols, which is what a downstream reader actually needs."
+    },
+    {
+      "type": "paragraph",
+      "page": 2,
+      "bbox": [
+        54,
+        72,
+        297.0,
+        112
+      ],
+      "lines": [
+        {
+          "text": "The same procedure applies to a page whose columns differ in",
+          "bbox": [
+            54.0,
+            72,
+            291.443,
+            81.5
+          ]
+        },
+        {
+          "text": "height: the shorter column ends first, and the flow resumes at",
+          "bbox": [
+            54.0,
+            84.5,
+            286.45550000000003,
+            94.0
+          ]
+        },
+        {
+          "text": "the top of the right column. Getting that boundary wrong",
+          "bbox": [
+            54.0,
+            97.0,
+            270.37199999999996,
+            106.5
+          ]
+        },
+        {
+          "text": "duplicates or drops a line at every page turn.",
+          "bbox": [
+            54.0,
+            109.5,
+            222.587,
+            119.0
+          ]
+        }
+      ],
+      "text": "The same procedure applies to a page whose columns differ in height: the shorter column ends first, and the flow resumes at the top of the right column. Getting that boundary wrong duplicates or drops a line at every page turn."
+    },
+    {
+      "type": "heading",
+      "page": 2,
+      "bbox": [
+        54,
+        134.0,
+        234,
+        149.0
+      ],
+      "lines": [],
+      "text": "3  Evaluation"
+    },
+    {
+      "type": "paragraph",
+      "page": 2,
+      "bbox": [
+        54,
+        154.0,
+        297.0,
+        194.0
+      ],
+      "lines": [
+        {
+          "text": "We measure reading order by the longest common",
+          "bbox": [
+            66,
+            154.0,
+            257.805,
+            163.5
+          ]
+        },
+        {
+          "text": "subsequence between the produced token stream and the",
+          "bbox": [
+            54.0,
+            166.5,
+            269.0135,
+            176.0
+          ]
+        },
+        {
+          "text": "ground-truth stream. The measure penalises both missing",
+          "bbox": [
+            54.0,
+            179.0,
+            271.683,
+            188.5
+          ]
+        },
+        {
+          "text": "words and words that arrive out of order, which is the",
+          "bbox": [
+            54.0,
+            191.5,
+            257.946,
+            201.0
+          ]
+        },
+        {
+          "text": "failure mode that matters here.",
+          "bbox": [
+            54.0,
+            204.0,
+            170.3465,
+            213.5
+          ]
+        }
+      ],
+      "text": "We measure reading order by the longest common subsequence between the produced token stream and the ground-truth stream. The measure penalises both missing words and words that arrive out of order, which is the failure mode that matters here."
+    },
+    {
+      "type": "paragraph",
+      "page": 2,
+      "bbox": [
+        315,
+        72,
+        558.0,
+        112
+      ],
+      "lines": [
+        {
+          "text": "A plain extractor that follows the content stream scores well",
+          "bbox": [
+            315.0,
+            72,
+            543.7505,
+            81.5
+          ]
+        },
+        {
+          "text": "below one that resolves columns, on exactly the documents",
+          "bbox": [
+            315.0,
+            84.5,
+            540.5965,
+            94.0
+          ]
+        },
+        {
+          "text": "researchers care about. The gap is largest where a paragraph",
+          "bbox": [
+            315.0,
+            97.0,
+            543.9594999999999,
+            106.5
+          ]
+        },
+        {
+          "text": "crosses a column boundary and smallest on single-column",
+          "bbox": [
+            315.0,
+            109.5,
+            536.3785,
+            119.0
+          ]
+        },
+        {
+          "text": "preprints.",
+          "bbox": [
+            315.0,
+            122.0,
+            351.1475,
+            131.5
+          ]
+        }
+      ],
+      "text": "A plain extractor that follows the content stream scores well below one that resolves columns, on exactly the documents researchers care about. The gap is largest where a paragraph crosses a column boundary and smallest on single-column preprints."
+    }
+  ],
+  "tokens": [
+    "Reading-Order",
+    "Resolution",
+    "for",
+    "Structured",
+    "Extraction",
+    "from",
+    "Scientific",
+    "PDFs",
+    "A.",
+    "Researcher,",
+    "B.",
+    "Engineer,",
+    "C.",
+    "Scientist",
+    "Abstract",
+    "Extracting",
+    "structured",
+    "content",
+    "from",
+    "scientific",
+    "PDFs",
+    "is",
+    "limited",
+    "less",
+    "by",
+    "text",
+    "recognition",
+    "than",
+    "by",
+    "reading",
+    "order:",
+    "two-column",
+    "layouts",
+    "interleave",
+    "baselines,",
+    "so",
+    "a",
+    "stream-order",
+    "extractor",
+    "returns",
+    "sentences",
+    "spliced",
+    "from",
+    "both",
+    "columns.",
+    "We",
+    "describe",
+    "a",
+    "parser",
+    "that",
+    "resolves",
+    "columns,",
+    "tables,",
+    "formulas",
+    "and",
+    "section",
+    "hierarchy",
+    "from",
+    "glyph",
+    "geometry",
+    "alone,",
+    "anchors",
+    "every",
+    "object",
+    "to",
+    "a",
+    "page",
+    "and",
+    "a",
+    "bounding",
+    "box,",
+    "and",
+    "reports",
+    "where",
+    "it",
+    "is",
+    "uncertain.",
+    "1",
+    "Introduction",
+    "Reading",
+    "order",
+    "is",
+    "the",
+    "first",
+    "thing",
+    "a",
+    "parser",
+    "gets",
+    "wrong",
+    "and",
+    "the",
+    "last",
+    "thing",
+    "a",
+    "consumer",
+    "notices.",
+    "A",
+    "two-column",
+    "page",
+    "stores",
+    "glyphs",
+    "in",
+    "the",
+    "order",
+    "the",
+    "typesetter",
+    "emitted",
+    "them,",
+    "which",
+    "rarely",
+    "matches",
+    "the",
+    "order",
+    "a",
+    "reader",
+    "follows.",
+    "The",
+    "failure",
+    "is",
+    "quiet:",
+    "the",
+    "extracted",
+    "text",
+    "is",
+    "fluent,",
+    "grammatical,",
+    "and",
+    "wrong,",
+    "because",
+    "it",
+    "alternates",
+    "between",
+    "columns",
+    "at",
+    "every",
+    "line.",
+    "Rule-based",
+    "correction",
+    "starts",
+    "from",
+    "whitespace.",
+    "A",
+    "vertical",
+    "gutter",
+    "that",
+    "no",
+    "glyph",
+    "crosses",
+    "separates",
+    "two",
+    "blocks",
+    "that",
+    "can",
+    "be",
+    "read",
+    "independently,",
+    "and",
+    "recursing",
+    "on",
+    "each",
+    "block",
+    "recovers",
+    "nested",
+    "layouts",
+    "such",
+    "as",
+    "a",
+    "three-column",
+    "appendix",
+    "inside",
+    "a",
+    "two-column",
+    "paper.",
+    "Full-width",
+    "objects",
+    "break",
+    "the",
+    "gutter",
+    "and",
+    "force",
+    "a",
+    "horizontal",
+    "cut",
+    "instead,",
+    "which",
+    "is",
+    "what",
+    "keeps",
+    "a",
+    "spanning",
+    "title",
+    "out",
+    "of",
+    "the",
+    "column",
+    "flow.",
+    "Tables",
+    "need",
+    "a",
+    "second",
+    "pass.",
+    "Ruled",
+    "tables",
+    "give",
+    "their",
+    "grid",
+    "away",
+    "through",
+    "the",
+    "rules",
+    "themselves,",
+    "but",
+    "the",
+    "cells",
+    "they",
+    "bound",
+    "may",
+    "merge,",
+    "so",
+    "a",
+    "reconstruction",
+    "has",
+    "to",
+    "carry",
+    "row",
+    "spans",
+    "and",
+    "column",
+    "spans",
+    "rather",
+    "than",
+    "duplicating",
+    "a",
+    "value",
+    "across",
+    "every",
+    "cell",
+    "it",
+    "covers.",
+    "Borderless",
+    "tables",
+    "are",
+    "weaker",
+    "evidence",
+    "and",
+    "should",
+    "be",
+    "marked",
+    "as",
+    "such",
+    "instead",
+    "of",
+    "being",
+    "reported",
+    "with",
+    "the",
+    "same",
+    "confidence.",
+    "2",
+    "Method",
+    "Formulas",
+    "are",
+    "a",
+    "structural",
+    "problem",
+    "before",
+    "they",
+    "are",
+    "a",
+    "mathematical",
+    "one.",
+    "A",
+    "display",
+    "equation",
+    "is",
+    "centred",
+    "in",
+    "its",
+    "column,",
+    "often",
+    "numbered",
+    "at",
+    "the",
+    "right",
+    "margin,",
+    "and",
+    "uses",
+    "a",
+    "smaller",
+    "font",
+    "for",
+    "super",
+    "and",
+    "subscripts.",
+    "Detecting",
+    "those",
+    "three",
+    "signals",
+    "is",
+    "enough",
+    "to",
+    "keep",
+    "an",
+    "equation",
+    "out",
+    "of",
+    "the",
+    "prose",
+    "flow",
+    "and",
+    "to",
+    "preserve",
+    "its",
+    "symbols,",
+    "which",
+    "is",
+    "what",
+    "a",
+    "downstream",
+    "reader",
+    "actually",
+    "needs.",
+    "The",
+    "same",
+    "procedure",
+    "applies",
+    "to",
+    "a",
+    "page",
+    "whose",
+    "columns",
+    "differ",
+    "in",
+    "height:",
+    "the",
+    "shorter",
+    "column",
+    "ends",
+    "first,",
+    "and",
+    "the",
+    "flow",
+    "resumes",
+    "at",
+    "the",
+    "top",
+    "of",
+    "the",
+    "right",
+    "column.",
+    "Getting",
+    "that",
+    "boundary",
+    "wrong",
+    "duplicates",
+    "or",
+    "drops",
+    "a",
+    "line",
+    "at",
+    "every",
+    "page",
+    "turn.",
+    "3",
+    "Evaluation",
+    "We",
+    "measure",
+    "reading",
+    "order",
+    "by",
+    "the",
+    "longest",
+    "common",
+    "subsequence",
+    "between",
+    "the",
+    "produced",
+    "token",
+    "stream",
+    "and",
+    "the",
+    "ground-truth",
+    "stream.",
+    "The",
+    "measure",
+    "penalises",
+    "both",
+    "missing",
+    "words",
+    "and",
+    "words",
+    "that",
+    "arrive",
+    "out",
+    "of",
+    "order,",
+    "which",
+    "is",
+    "the",
+    "failure",
+    "mode",
+    "that",
+    "matters",
+    "here.",
+    "A",
+    "plain",
+    "extractor",
+    "that",
+    "follows",
+    "the",
+    "content",
+    "stream",
+    "scores",
+    "well",
+    "below",
+    "one",
+    "that",
+    "resolves",
+    "columns,",
+    "on",
+    "exactly",
+    "the",
+    "documents",
+    "researchers",
+    "care",
+    "about.",
+    "The",
+    "gap",
+    "is",
+    "largest",
+    "where",
+    "a",
+    "paragraph",
+    "crosses",
+    "a",
+    "column",
+    "boundary",
+    "and",
+    "smallest",
+    "on",
+    "single-column",
+    "preprints."
+  ],
+  "tables": [],
+  "headings": [
+    "Abstract",
+    "1  Introduction",
+    "2  Method",
+    "3  Evaluation"
+  ]
+}

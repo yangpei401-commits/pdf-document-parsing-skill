@@ -1,0 +1,14 @@
+{
+  "case_id": "example-tracemonkey",
+  "task": "Parse the PDF into an anchored structure. Extract the title, authors, abstract, section hierarchy, tables and references, keeping a page number and bounding box for every item.",
+  "output_contract": [
+    "title",
+    "authors",
+    "abstract",
+    "sections",
+    "tables",
+    "formulas",
+    "references",
+    "page_count"
+  ]
+}

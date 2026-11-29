@@ -1,0 +1,178 @@
+{
+  "case_id": "equations",
+  "pdf": "equations.pdf",
+  "pages": 1,
+  "columns": [
+    1
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "page": 1,
+      "bbox": [
+        54,
+        60,
+        240,
+        74
+      ],
+      "lines": [],
+      "text": "3  Formulation"
+    },
+    {
+      "type": "paragraph",
+      "page": 1,
+      "bbox": [
+        54,
+        86,
+        558,
+        112
+      ],
+      "lines": [
+        {
+          "text": "The objective combines a fidelity term with a regulariser whose weight decays over time, so early iterations favour the data term.",
+          "bbox": [
+            54.0,
+            86,
+            545.264,
+            95.5
+          ]
+        }
+      ],
+      "text": "The objective combines a fidelity term with a regulariser whose weight decays over time, so early iterations favour the data term."
+    },
+    {
+      "type": "formula",
+      "page": 1,
+      "bbox": [
+        252,
+        111.5,
+        545,
+        126.5
+      ],
+      "lines": [],
+      "text": "E = alpha x_t^2 + beta x"
+    },
+    {
+      "type": "formula",
+      "page": 1,
+      "bbox": [
+        252,
+        139.5,
+        545,
+        154.5
+      ],
+      "lines": [],
+      "text": "E = lambda y_i^1 + beta x"
+    },
+    {
+      "type": "formula",
+      "page": 1,
+      "bbox": [
+        252,
+        167.5,
+        545,
+        182.5
+      ],
+      "lines": [],
+      "text": "E = sigma z_j^3 + beta x"
+    },
+    {
+      "type": "paragraph",
+      "page": 1,
+      "bbox": [
+        54,
+        196.5,
+        558,
+        222.5
+      ],
+      "lines": [
+        {
+          "text": "Each equation is centred and numbered at the right margin, which is what distinguishes a display formula from a line of prose.",
+          "bbox": [
+            54.0,
+            196.5,
+            534.472,
+            206.0
+          ]
+        }
+      ],
+      "text": "Each equation is centred and numbered at the right margin, which is what distinguishes a display formula from a line of prose."
+    }
+  ],
+  "tokens": [
+    "3",
+    "Formulation",
+    "The",
+    "objective",
+    "combines",
+    "a",
+    "fidelity",
+    "term",
+    "with",
+    "a",
+    "regulariser",
+    "whose",
+    "weight",
+    "decays",
+    "over",
+    "time,",
+    "so",
+    "early",
+    "iterations",
+    "favour",
+    "the",
+    "data",
+    "term.",
+    "E",
+    "alpha",
+    "x",
+    "t",
+    "2",
+    "beta",
+    "x",
+    "(1)",
+    "E",
+    "lambda",
+    "y",
+    "i",
+    "1",
+    "beta",
+    "x",
+    "(2)",
+    "E",
+    "sigma",
+    "z",
+    "j",
+    "3",
+    "beta",
+    "x",
+    "(3)",
+    "Each",
+    "equation",
+    "is",
+    "centred",
+    "and",
+    "numbered",
+    "at",
+    "the",
+    "right",
+    "margin,",
+    "which",
+    "is",
+    "what",
+    "distinguishes",
+    "a",
+    "display",
+    "formula",
+    "from",
+    "a",
+    "line",
+    "of",
+    "prose."
+  ],
+  "tables": [],
+  "headings": [
+    "3  Formulation"
+  ],
+  "formula_count": 3
+}

@@ -1,0 +1,199 @@
+{
+  "deviations_from_paper": [
+    {
+      "target": "reading order: two-column fixture",
+      "metric": "relative_error",
+      "actual_value": 0.9869,
+      "reference_value": 1.0,
+      "tolerance": 0.2,
+      "score": 0.9345,
+      "evidence_artifact": "eval-report",
+      "explanation": "LCS ratio between the produced token order and the exact ground-truth order of a synthetic two-column page with a running header, page numbers, a footnote and a paragraph continuing across a column boundary. Reference is a perfect 1.0, not a value read from a paper."
+    },
+    {
+      "target": "reading order: three-column fixture",
+      "metric": "relative_error",
+      "actual_value": 1.0,
+      "reference_value": 1.0,
+      "tolerance": 0.2,
+      "score": 1.0,
+      "evidence_artifact": "eval-report",
+      "explanation": "Three columns require the gutter splitter to recurse; both naive baselines lose a third of the tokens to interleaving (0.634 and 0.608)."
+    },
+    {
+      "target": "reading order: merged-table fixture",
+      "metric": "relative_error",
+      "actual_value": 1.0,
+      "reference_value": 1.0,
+      "tolerance": 0.2,
+      "score": 1.0,
+      "evidence_artifact": "eval-report",
+      "explanation": "Single-column page, so ordering is not the difficulty. The residual error is table cell text placement relative to the caption in the token stream."
+    },
+    {
+      "target": "reading order: paged-table fixture",
+      "metric": "relative_error",
+      "actual_value": 0.8293,
+      "reference_value": 1.0,
+      "tolerance": 0.2,
+      "score": 0.1465,
+      "evidence_artifact": "eval-report",
+      "explanation": "Weakest result. The table itself reconstructs exactly (see the table-cell targets), but the repeated header and the 'continued' caption are ordered differently from the fixture's ground truth, which the LCS metric punishes heavily. Reported as a known gap rather than explained away."
+    },
+    {
+      "target": "reading order: equations fixture",
+      "metric": "relative_error",
+      "actual_value": 0.8551,
+      "reference_value": 1.0,
+      "tolerance": 0.2,
+      "score": 0.2755,
+      "evidence_artifact": "eval-report",
+      "explanation": "Single-column, so the ordering gain over the baseline is small (0.826 vs 0.783). The value of the parser on this fixture is that display formulas are separated from prose and their sub/superscripts are preserved, which the order metric does not capture."
+    },
+    {
+      "target": "table cells: merged-table fixture",
+      "metric": "exact_match",
+      "actual_value": 1.0,
+      "reference_value": 1.0,
+      "tolerance": 0.0,
+      "score": 1.0,
+      "evidence_artifact": "eval-report",
+      "explanation": "Exact cell-text match against the fixture grid, including a two-row rowspan on the first column and a colspan of two columns in the last row. Covered cells are marked rather than duplicated."
+    },
+    {
+      "target": "table cells: paged-table fixture",
+      "metric": "exact_match",
+      "actual_value": 1.0,
+      "reference_value": 1.0,
+      "tolerance": 0.0,
+      "score": 1.0,
+      "evidence_artifact": "eval-report",
+      "explanation": "The continuation on page 2 is joined to page 1 after the repeated header row is removed, giving the 7x4 grid the fixture expects."
+    },
+    {
+      "target": "character recall: tracemonkey PLDI'09",
+      "metric": "relative_error",
+      "actual_value": 0.9949,
+      "reference_value": 1.0,
+      "tolerance": 0.05,
+      "score": 0.898,
+      "evidence_artifact": "tracemonkey-parse",
+      "explanation": "Real 14-page two-column paper with embedded Type1 fonts and no space glyphs (48 whitespace characters in 69,224). 11,245 word gaps were synthesised from geometry. Recall is measured against body glyphs only: running headers, footers and footnotes are excluded on purpose and counted separately in excluded_margin_chars."
+    },
+    {
+      "target": "character recall: attention (arXiv 1706.03762)",
+      "metric": "relative_error",
+      "actual_value": 0.9999,
+      "reference_value": 1.0,
+      "tolerance": 0.05,
+      "score": 0.998,
+      "evidence_artifact": "attention-parse",
+      "explanation": "15 pages, subset TrueType fonts, diagram labels inside figures. Recall is the lowest of the three real papers and is reported as such."
+    },
+    {
+      "target": "OCR recovery: scanned fixture",
+      "metric": "relative_error",
+      "actual_value": 0.9296,
+      "reference_value": 1.0,
+      "tolerance": 0.2,
+      "score": 0.648,
+      "evidence_artifact": "eval-report",
+      "explanation": "An image-only page (text rasterised into a JPEG, no text operators at all) is decoded and OCRed with Tesseract 5.4: 66 ground-truth tokens, 71 recovered, LCS 0.9296. Both naive baselines score 0.0 because the content stream contains no glyphs. Without an OCR engine the same page reports ocr_unavailable and scores 0.0."
+    }
+  ],
+  "envelope": [
+    {
+      "param": "pages_per_document",
+      "min": 1,
+      "max": 15,
+      "unit": "pages",
+      "tested": true
+    },
+    {
+      "param": "columns",
+      "min": 1,
+      "max": 3,
+      "unit": "columns",
+      "tested": true
+    },
+    {
+      "param": "table_columns",
+      "min": 2,
+      "max": 5,
+      "unit": "columns",
+      "tested": true
+    },
+    {
+      "param": "table_rows",
+      "min": 2,
+      "max": 7,
+      "unit": "rows",
+      "tested": true
+    },
+    {
+      "param": "document_size",
+      "min": 0.6,
+      "max": 1.7,
+      "unit": "MB",
+      "tested": true
+    },
+    {
+      "param": "ocr_dpi_equivalence",
+      "min": 150,
+      "max": 150,
+      "unit": "dpi (fixture render)",
+      "tested": true
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "page has no text layer (scanned or image-only)",
+      "symptom": "OCR is attempted on the embedded image; with no engine available the text stays empty and char_recall is null, status partial or needs_review",
+      "evidence_artifact": "eval-report",
+      "evidence_trace": "trace/trace.jsonl"
+    },
+    {
+      "condition": "PDF truncated or missing its page tree",
+      "symptom": "PdfError: no pages found; status failed with the error retained",
+      "evidence_artifact": "runlog"
+    },
+    {
+      "condition": "font carries no Unicode mapping (subset Type3 or broken ToUnicode)",
+      "symptom": "blocks flagged encoding_suspect with confidence 0.4 instead of plausible-looking text",
+      "evidence_artifact": "runlog"
+    },
+    {
+      "condition": "table continued on the next page after a figure, or with changed column widths",
+      "symptom": "the continuation is reported as a separate table rather than joined",
+      "evidence_artifact": "eval-report"
+    },
+    {
+      "condition": "vertically merged cell whose text sits high in its row band",
+      "symptom": "rowspan under-detected, the value repeated in the following row",
+      "evidence_artifact": "eval-report"
+    }
+  ],
+  "sensitivity": [
+    {
+      "param": "gap threshold for word spaces",
+      "range": "0.12..0.20 em",
+      "outcome_metric": "reading order LCS",
+      "outcome_range": "0.70..0.71",
+      "evidence_trace": "trace/trace.jsonl"
+    },
+    {
+      "param": "column gutter minimum",
+      "range": "6..12 pt",
+      "outcome_metric": "column count per page",
+      "outcome_range": "stable 1..3",
+      "evidence_trace": "trace/trace.jsonl"
+    },
+    {
+      "param": "full-width element threshold",
+      "range": "0.55..0.70 of text width",
+      "outcome_metric": "paragraph count",
+      "outcome_range": "870..1560 blocks",
+      "evidence_trace": "trace/trace.jsonl"
+    }
+  ]
+}

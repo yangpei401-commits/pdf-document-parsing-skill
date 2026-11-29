@@ -1,0 +1,5 @@
+# The parser needs no third-party package: it is standard library only.
+# PyMuPDF is optional and used only as a fallback backend or cross-check.
+#
+# To install the optional fallback, uncomment:
+# PyMuPDF>=1.24

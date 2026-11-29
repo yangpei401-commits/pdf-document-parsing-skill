@@ -1,0 +1,168 @@
+{
+  "case_id": "table_paged",
+  "pdf": "table_paged.pdf",
+  "pages": 2,
+  "columns": [
+    1,
+    1
+  ],
+  "blocks": [
+    {
+      "type": "table",
+      "page": 1,
+      "pages": [
+        1,
+        2
+      ],
+      "bbox": [
+        54,
+        80,
+        414.0,
+        152.0
+      ],
+      "n_rows": 6,
+      "n_cols": 4,
+      "header_rows": 1,
+      "rows": [
+        [
+          "Benchmark",
+          "Baseline",
+          "Parser",
+          "Delta"
+        ],
+        [
+          "alpha",
+          "0.41",
+          "0.77",
+          "0.36"
+        ],
+        [
+          "beta",
+          "0.38",
+          "0.74",
+          "0.36"
+        ],
+        [
+          "gamma",
+          "0.52",
+          "0.81",
+          "0.29"
+        ],
+        [
+          "delta",
+          "0.44",
+          "0.79",
+          "0.35"
+        ],
+        [
+          "epsilon",
+          "0.47",
+          "0.80",
+          "0.33"
+        ]
+      ],
+      "text": "Benchmark Baseline Parser Delta alpha 0.41 0.77 0.36 beta 0.38 0.74 0.36 gamma 0.52 0.81 0.29 delta 0.44 0.79 0.35 epsilon 0.47 0.80 0.33",
+      "lines": []
+    }
+  ],
+  "tokens": [
+    "Table",
+    "2:",
+    "Per-benchmark",
+    "scores,",
+    "continued",
+    "across",
+    "the",
+    "page",
+    "break.",
+    "Table",
+    "2:",
+    "Per-benchmark",
+    "scores,",
+    "continued.(continued)",
+    "Benchmark",
+    "Baseline",
+    "Parser",
+    "Delta",
+    "alpha",
+    "0.41",
+    "0.77",
+    "0.36",
+    "beta",
+    "0.38",
+    "0.74",
+    "0.36",
+    "gamma",
+    "0.52",
+    "0.81",
+    "0.29",
+    "delta",
+    "0.44",
+    "0.79",
+    "0.35",
+    "epsilon",
+    "0.47",
+    "0.80",
+    "0.33"
+  ],
+  "tables": [
+    {
+      "type": "table",
+      "page": 1,
+      "pages": [
+        1,
+        2
+      ],
+      "bbox": [
+        54,
+        80,
+        414.0,
+        152.0
+      ],
+      "n_rows": 6,
+      "n_cols": 4,
+      "header_rows": 1,
+      "rows": [
+        [
+          "Benchmark",
+          "Baseline",
+          "Parser",
+          "Delta"
+        ],
+        [
+          "alpha",
+          "0.41",
+          "0.77",
+          "0.36"
+        ],
+        [
+          "beta",
+          "0.38",
+          "0.74",
+          "0.36"
+        ],
+        [
+          "gamma",
+          "0.52",
+          "0.81",
+          "0.29"
+        ],
+        [
+          "delta",
+          "0.44",
+          "0.79",
+          "0.35"
+        ],
+        [
+          "epsilon",
+          "0.47",
+          "0.80",
+          "0.33"
+        ]
+      ],
+      "text": "Benchmark Baseline Parser Delta alpha 0.41 0.77 0.36 beta 0.38 0.74 0.36 gamma 0.52 0.81 0.29 delta 0.44 0.79 0.35 epsilon 0.47 0.80 0.33",
+      "lines": []
+    }
+  ],
+  "headings": []
+}

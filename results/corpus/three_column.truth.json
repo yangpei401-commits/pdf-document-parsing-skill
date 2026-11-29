@@ -1,0 +1,470 @@
+{
+  "case_id": "three_column",
+  "pdf": "three_column.pdf",
+  "pages": 1,
+  "columns": [
+    3
+  ],
+  "blocks": [
+    {
+      "type": "title",
+      "page": 1,
+      "bbox": [
+        54,
+        50,
+        558,
+        66
+      ],
+      "lines": [],
+      "text": "Reading-Order Resolution for Structured Extraction from Scientific PDFs"
+    },
+    {
+      "type": "heading",
+      "page": 1,
+      "bbox": [
+        54.0,
+        90,
+        210.0,
+        104
+      ],
+      "lines": [],
+      "text": "1.  Part"
+    },
+    {
+      "type": "paragraph",
+      "page": 1,
+      "bbox": [
+        54.0,
+        108,
+        210.0,
+        148
+      ],
+      "lines": [
+        {
+          "text": "Column 1 carries its own paragraph, and",
+          "bbox": [
+            54.0,
+            108,
+            200.223,
+            117
+          ]
+        },
+        {
+          "text": "the words in it must not be interleaved",
+          "bbox": [
+            54.0,
+            119.5,
+            192.24,
+            128.5
+          ]
+        },
+        {
+          "text": "with the neighbouring columns. A",
+          "bbox": [
+            54.0,
+            131.0,
+            177.246,
+            140.0
+          ]
+        },
+        {
+          "text": "three-column layout makes that",
+          "bbox": [
+            54.0,
+            142.5,
+            167.733,
+            151.5
+          ]
+        },
+        {
+          "text": "requirement visible: with two gutters the",
+          "bbox": [
+            54.0,
+            154.0,
+            200.24099999999999,
+            163.0
+          ]
+        },
+        {
+          "text": "splitter has to recurse, or the middle",
+          "bbox": [
+            54.0,
+            165.5,
+            183.231,
+            174.5
+          ]
+        },
+        {
+          "text": "column is merged with one of its",
+          "bbox": [
+            54.0,
+            177.0,
+            172.494,
+            186.0
+          ]
+        },
+        {
+          "text": "neighbours.",
+          "bbox": [
+            54.0,
+            188.5,
+            96.24600000000001,
+            197.5
+          ]
+        }
+      ],
+      "text": "Column 1 carries its own paragraph, and the words in it must not be interleaved with the neighbouring columns. A three-column layout makes that requirement visible: with two gutters the splitter has to recurse, or the middle column is merged with one of its neighbours."
+    },
+    {
+      "type": "heading",
+      "page": 1,
+      "bbox": [
+        228.0,
+        90,
+        384.0,
+        104
+      ],
+      "lines": [],
+      "text": "2.  Part"
+    },
+    {
+      "type": "paragraph",
+      "page": 1,
+      "bbox": [
+        228.0,
+        108,
+        384.0,
+        148
+      ],
+      "lines": [
+        {
+          "text": "Column 2 carries its own paragraph, and",
+          "bbox": [
+            228.0,
+            108,
+            374.223,
+            117
+          ]
+        },
+        {
+          "text": "the words in it must not be interleaved",
+          "bbox": [
+            228.0,
+            119.5,
+            366.24,
+            128.5
+          ]
+        },
+        {
+          "text": "with the neighbouring columns. A",
+          "bbox": [
+            228.0,
+            131.0,
+            351.246,
+            140.0
+          ]
+        },
+        {
+          "text": "three-column layout makes that",
+          "bbox": [
+            228.0,
+            142.5,
+            341.733,
+            151.5
+          ]
+        },
+        {
+          "text": "requirement visible: with two gutters the",
+          "bbox": [
+            228.0,
+            154.0,
+            374.241,
+            163.0
+          ]
+        },
+        {
+          "text": "splitter has to recurse, or the middle",
+          "bbox": [
+            228.0,
+            165.5,
+            357.231,
+            174.5
+          ]
+        },
+        {
+          "text": "column is merged with one of its",
+          "bbox": [
+            228.0,
+            177.0,
+            346.494,
+            186.0
+          ]
+        },
+        {
+          "text": "neighbours.",
+          "bbox": [
+            228.0,
+            188.5,
+            270.246,
+            197.5
+          ]
+        }
+      ],
+      "text": "Column 2 carries its own paragraph, and the words in it must not be interleaved with the neighbouring columns. A three-column layout makes that requirement visible: with two gutters the splitter has to recurse, or the middle column is merged with one of its neighbours."
+    },
+    {
+      "type": "heading",
+      "page": 1,
+      "bbox": [
+        402.0,
+        90,
+        558.0,
+        104
+      ],
+      "lines": [],
+      "text": "3.  Part"
+    },
+    {
+      "type": "paragraph",
+      "page": 1,
+      "bbox": [
+        402.0,
+        108,
+        558.0,
+        148
+      ],
+      "lines": [
+        {
+          "text": "Column 3 carries its own paragraph, and",
+          "bbox": [
+            402.0,
+            108,
+            548.223,
+            117
+          ]
+        },
+        {
+          "text": "the words in it must not be interleaved",
+          "bbox": [
+            402.0,
+            119.5,
+            540.24,
+            128.5
+          ]
+        },
+        {
+          "text": "with the neighbouring columns. A",
+          "bbox": [
+            402.0,
+            131.0,
+            525.246,
+            140.0
+          ]
+        },
+        {
+          "text": "three-column layout makes that",
+          "bbox": [
+            402.0,
+            142.5,
+            515.733,
+            151.5
+          ]
+        },
+        {
+          "text": "requirement visible: with two gutters the",
+          "bbox": [
+            402.0,
+            154.0,
+            548.241,
+            163.0
+          ]
+        },
+        {
+          "text": "splitter has to recurse, or the middle",
+          "bbox": [
+            402.0,
+            165.5,
+            531.231,
+            174.5
+          ]
+        },
+        {
+          "text": "column is merged with one of its",
+          "bbox": [
+            402.0,
+            177.0,
+            520.494,
+            186.0
+          ]
+        },
+        {
+          "text": "neighbours.",
+          "bbox": [
+            402.0,
+            188.5,
+            444.246,
+            197.5
+          ]
+        }
+      ],
+      "text": "Column 3 carries its own paragraph, and the words in it must not be interleaved with the neighbouring columns. A three-column layout makes that requirement visible: with two gutters the splitter has to recurse, or the middle column is merged with one of its neighbours."
+    }
+  ],
+  "tokens": [
+    "Reading-Order",
+    "Resolution",
+    "for",
+    "Structured",
+    "Extraction",
+    "from",
+    "Scientific",
+    "PDFs",
+    "1",
+    "Part",
+    "Column",
+    "1",
+    "carries",
+    "its",
+    "own",
+    "paragraph,",
+    "and",
+    "the",
+    "words",
+    "in",
+    "it",
+    "must",
+    "not",
+    "be",
+    "interleaved",
+    "with",
+    "the",
+    "neighbouring",
+    "columns.",
+    "A",
+    "three-column",
+    "layout",
+    "makes",
+    "that",
+    "requirement",
+    "visible:",
+    "with",
+    "two",
+    "gutters",
+    "the",
+    "splitter",
+    "has",
+    "to",
+    "recurse,",
+    "or",
+    "the",
+    "middle",
+    "column",
+    "is",
+    "merged",
+    "with",
+    "one",
+    "of",
+    "its",
+    "neighbours.",
+    "2",
+    "Part",
+    "Column",
+    "2",
+    "carries",
+    "its",
+    "own",
+    "paragraph,",
+    "and",
+    "the",
+    "words",
+    "in",
+    "it",
+    "must",
+    "not",
+    "be",
+    "interleaved",
+    "with",
+    "the",
+    "neighbouring",
+    "columns.",
+    "A",
+    "three-column",
+    "layout",
+    "makes",
+    "that",
+    "requirement",
+    "visible:",
+    "with",
+    "two",
+    "gutters",
+    "the",
+    "splitter",
+    "has",
+    "to",
+    "recurse,",
+    "or",
+    "the",
+    "middle",
+    "column",
+    "is",
+    "merged",
+    "with",
+    "one",
+    "of",
+    "its",
+    "neighbours.",
+    "3",
+    "Part",
+    "Column",
+    "3",
+    "carries",
+    "its",
+    "own",
+    "paragraph,",
+    "and",
+    "the",
+    "words",
+    "in",
+    "it",
+    "must",
+    "not",
+    "be",
+    "interleaved",
+    "with",
+    "the",
+    "neighbouring",
+    "columns.",
+    "A",
+    "three-column",
+    "layout",
+    "makes",
+    "that",
+    "requirement",
+    "visible:",
+    "with",
+    "two",
+    "gutters",
+    "the",
+    "splitter",
+    "has",
+    "to",
+    "recurse,",
+    "or",
+    "the",
+    "middle",
+    "column",
+    "is",
+    "merged",
+    "with",
+    "one",
+    "of",
+    "its",
+    "neighbours."
+  ],
+  "tables": [],
+  "headings": [
+    "1.  Part",
+    "2.  Part",
+    "3.  Part"
+  ]
+}

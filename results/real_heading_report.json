@@ -1,0 +1,38 @@
+{
+  "papers": [
+    {
+      "pdf": "1706.03762.pdf",
+      "expected": 22,
+      "detected": 22,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "missing": [],
+      "spurious": [],
+      "heading_total": 30
+    },
+    {
+      "pdf": "tracemonkey.pdf",
+      "expected": 23,
+      "detected": 23,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "missing": [],
+      "spurious": [],
+      "heading_total": 26
+    }
+  ],
+  "page_order": [
+    {
+      "page": 2,
+      "annotated": 14,
+      "found": 14,
+      "missing": [],
+      "inversions": 0,
+      "pairs_compared": 91,
+      "order_accuracy": 1.0,
+      "sequence_matches": true
+    }
+  ]
+}
